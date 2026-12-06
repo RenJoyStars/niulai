@@ -2162,7 +2162,6 @@
               <button type="button" class="seg-btn ${pageMode === "account" ? "active" : ""}" id="navAccountBtn" style="height:26px;padding:0 12px;font-size:12.5px">账号</button>
             </div>
             ${currentRoom && pageMode === "home" ? `<span class="online-dot"><i></i>${currentRoom.onlineCount}</span>` : ""}
-            ${!currentRoom && pageMode === "home" ? `<button class="btn btn-primary btn-sm" id="openCreateBtn" type="button">新建房间</button>` : ""}
             ${soundBtnHTML}
             ${themeBtnHTML}
             <button class="btn btn-ghost btn-sm" id="logoutBtn" type="button">退出</button>
@@ -2181,8 +2180,6 @@
           sBtn.title = soundOn ? "音效已开（点击静音）" : "音效已关（点击开启）";
           toast(soundOn ? "音效已开启" : "音效已静音");
         };
-        const cBtn = document.getElementById("openCreateBtn");
-        if (cBtn) cBtn.onclick = openCreateModal;
         const lBtn = document.getElementById("logoutBtn");
         if (lBtn) lBtn.onclick = async () => { try { await api("POST", "/auth/logout"); } catch {} clearAuth(); renderAuthGate(); };
         const brand = document.querySelector(".brand");
