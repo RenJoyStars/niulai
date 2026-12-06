@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>牛来海斗厅</title>
-  <link rel="icon" type="image/png" href="favicon.png?v=2" />
+  <link rel="icon" type="image/png" href="favicon.png?v=3" />
   <style>
     :root {
       --bg: #FBFBFD;
@@ -290,175 +290,23 @@
     @keyframes viewIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
     .wrap > * { animation: viewIn 220ms var(--ease) both; }
 
-    /* Split-Stage Esports Hero + Auth Landing */
-    .auth-stage {
-      display: grid;
-      grid-template-columns: 1.18fr 0.82fr;
-      gap: 40px;
-      align-items: center;
-      min-height: calc(100dvh - 180px);
-      padding: 18px 0 10px;
-    }
-    .auth-hero {
-      display: flex;
-      flex-direction: column;
-      align-items: flex-start;
-      gap: 18px;
-    }
-    .auth-hero-top {
-      display: flex;
-      align-items: center;
-      gap: 20px;
-    }
-    .auth-crest {
-      position: relative; width: 118px; height: 118px; flex-shrink: 0;
-      display: flex; align-items: center; justify-content: center;
-    }
-    .auth-halo {
-      position: absolute; inset: -6px; border-radius: 50%;
-      background: conic-gradient(from 0deg, #FFB800, #FF5C7A, #0A84FF, #38F2E2, #FFB800);
-      filter: blur(16px); opacity: 0.55;
-      animation: spinRays 10s linear infinite;
-    }
-    .auth-ring {
-      position: absolute; inset: 3px; border-radius: 50%;
-      background: radial-gradient(circle at 30% 25%, color-mix(in srgb, var(--gold) 22%, var(--surface)), var(--surface) 72%);
-      border: 1.5px solid color-mix(in srgb, var(--gold) 55%, var(--line-2));
-      box-shadow: 0 10px 28px rgba(255, 168, 0, 0.22), inset 0 2px 10px rgba(255, 213, 79, 0.20);
-    }
-    .auth-logo {
-      position: relative; z-index: 2;
-      width: 88px; height: 88px; display: block;
-      image-rendering: pixelated; image-rendering: crisp-edges;
-      filter: drop-shadow(0 10px 18px rgba(255, 145, 0, 0.34));
-      animation: oxFloat 2.8s ease-in-out infinite;
-    }
-    .auth-kicker {
-      display: inline-flex; align-items: center; gap: 6px;
-      font-size: 11.5px; font-weight: 700; color: #C97A00;
-      background: rgba(255, 184, 0, 0.16);
-      border: 1px solid rgba(255, 184, 0, 0.36);
-      padding: 4px 12px; border-radius: 999px; letter-spacing: 0.03em;
-      margin-bottom: 8px;
-    }
-    html[data-theme="dark"] .auth-kicker { color: #FFD54F; background: rgba(255, 184, 0, 0.14); border-color: rgba(255, 213, 79, 0.34); }
-    .auth-hero h1 {
-      font-family: var(--font-display);
-      font-size: clamp(32px, 4.2vw, 44px);
-      font-weight: 900;
-      line-height: 1.08;
-      letter-spacing: -0.035em;
-      color: var(--ink);
-    }
-    .auth-hero h1 .hl-gold {
-      background: linear-gradient(120deg, #FF9500 0%, #FFB800 48%, #FF5C7A 100%);
-      -webkit-background-clip: text; background-clip: text; color: transparent;
-    }
-    .auth-lead {
-      font-size: 14.5px; color: var(--ink-2); line-height: 1.6; max-width: 480px;
-    }
-    .auth-demo {
-      width: 100%; padding: 18px 20px;
-    }
-    .auth-demo-head {
-      display: flex; align-items: center; justify-content: space-between; gap: 8px;
-      margin-bottom: 12px; font-size: 12.5px; font-weight: 700; color: var(--ink-2);
-    }
-    .auth-demo-pills { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
-    .ad-pill {
-      height: 30px; padding: 0 13px; border-radius: 999px;
-      border: 1px solid var(--line-2); background: var(--bg-subtle); color: var(--ink-2);
-      font-family: var(--mono); font-size: 12.5px; font-weight: 700;
-      transition: all 150ms var(--ease);
-    }
-    .ad-pill:hover { border-color: var(--gold); color: var(--ink); transform: translateY(-1px); }
-    .ad-pill.on {
-      background: linear-gradient(135deg, #FF9500, #FF5C7A);
-      border-color: transparent; color: #fff;
-      box-shadow: 0 4px 14px rgba(255, 118, 56, 0.36);
-    }
-    .auth-demo-stage {
-      display: flex; align-items: center; justify-content: space-between; gap: 14px;
-      padding: 16px 18px; border-radius: 15px;
-      background:
-        radial-gradient(280px 120px at 85% 50%, rgba(255, 184, 0, 0.14), transparent 70%),
-        linear-gradient(180deg, #161923, #0C0E14);
-      border: 1px solid rgba(255, 255, 255, 0.11);
-      box-shadow: inset 0 2px 16px rgba(0, 0, 0, 0.65), 0 8px 24px rgba(0, 0, 0, 0.18);
-    }
-    .ad-tiles { display: flex; gap: 7px; }
-    .ad-tile {
-      width: 44px; height: 54px; border-radius: 11px;
-      display: flex; align-items: center; justify-content: center;
-      font-family: var(--mono); font-size: 23px; font-weight: 900; color: #F5F6FA;
-      background: linear-gradient(180deg, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0.04));
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.18);
-      animation: tilePop 320ms var(--spring) both;
-    }
-    @keyframes tilePop {
-      from { opacity: 0; transform: rotateX(-55deg) translateY(8px) scale(0.9); }
-      to { opacity: 1; transform: none; }
-    }
-    .ad-tile.tri {
-      background: linear-gradient(180deg, rgba(255, 196, 0, 0.32), rgba(255, 140, 0, 0.14));
-      border-color: rgba(255, 204, 51, 0.85); color: #FFE066;
-      box-shadow: 0 0 18px rgba(255, 184, 0, 0.34), inset 0 1px 0 rgba(255, 240, 180, 0.45);
-    }
-    .ad-tile.pair {
-      background: linear-gradient(180deg, rgba(56, 242, 226, 0.28), rgba(10, 132, 255, 0.16));
-      border-color: rgba(56, 242, 226, 0.85); color: #7CF7EC;
-      box-shadow: 0 0 18px rgba(56, 242, 226, 0.30), inset 0 1px 0 rgba(190, 255, 250, 0.4);
-    }
-    .ad-tile.bad {
-      background: linear-gradient(180deg, rgba(255, 69, 58, 0.30), rgba(255, 69, 58, 0.12));
-      border-color: rgba(255, 92, 82, 0.8); color: #FF8A80;
-      box-shadow: 0 0 16px rgba(255, 69, 58, 0.30);
-    }
-    .ad-res { text-align: right; min-width: 82px; }
-    .ad-res b { display: block; font-size: 22px; font-weight: 900; color: #FFD54F; letter-spacing: 0.02em; line-height: 1.15; }
-    .ad-res span { font-size: 11.5px; font-weight: 600; color: rgba(245, 246, 250, 0.68); }
-    .auth-feats {
-      display: flex; flex-wrap: wrap; gap: 8px; width: 100%;
-    }
-    .auth-feat-chip {
-      display: inline-flex; align-items: center; gap: 6px;
-      padding: 6px 12px; border-radius: 999px;
-      background: color-mix(in srgb, var(--surface) 88%, transparent);
-      border: 1px solid var(--line-2);
-      font-size: 12px; font-weight: 600; color: var(--ink-2);
-    }
-    .auth-col-right {
-      display: flex; flex-direction: column; gap: 12px; width: 100%;
-    }
+    /* Auth Gate (Ultra-clean minimal Apple card) */
     .auth-box {
-      width: 100%; max-width: 400px; margin: 0 auto; padding: 28px 26px 24px;
-      box-shadow: var(--shadow-float), inset 0 1px 0 rgba(255, 255, 255, 0.82);
+      width: 100%; max-width: 380px; margin: 56px auto 0; padding: 30px 28px 26px;
+      box-shadow: var(--shadow-float), inset 0 1px 0 rgba(255, 255, 255, 0.78);
     }
     html[data-theme="dark"] .auth-box {
-      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(255, 184, 0, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.10);
+      box-shadow: 0 22px 54px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.08);
     }
-    .auth-box-head {
-      margin-bottom: 18px;
+    .auth-brand { display: flex; flex-direction: column; align-items: center; gap: 10px; margin-bottom: 22px; }
+    .auth-logo {
+      width: 78px; height: 78px; display: block;
+      image-rendering: pixelated; image-rendering: crisp-edges;
+      filter: drop-shadow(0 8px 18px rgba(255, 150, 0, 0.24));
+      animation: oxFloat 3s ease-in-out infinite;
     }
-    .auth-box-head h2 {
-      font-family: var(--font-display); font-size: 19px; font-weight: 800; letter-spacing: -0.02em;
-    }
-    .auth-box-head p {
-      font-size: 12.5px; color: var(--ink-3); margin-top: 3px;
-    }
-    @media (max-width: 860px) {
-      .auth-stage {
-        grid-template-columns: 1fr; gap: 22px; min-height: auto; padding-top: 6px;
-      }
-      .auth-hero { align-items: center; text-align: center; }
-      .auth-hero-top { flex-direction: column; gap: 12px; }
-      .auth-crest { width: 96px; height: 96px; }
-      .auth-logo { width: 72px; height: 72px; }
-      .auth-feats { justify-content: center; }
-      .ad-tile { width: 34px; height: 44px; font-size: 18px; }
-      .ad-res b { font-size: 18px; }
-    }
+    .auth-brand h1 { font-family: var(--font-display); font-size: 22px; font-weight: 800; letter-spacing: -0.025em; }
+    .auth-brand p { font-size: 12.5px; color: var(--ink-3); margin-top: -4px; }
     .field { margin-bottom: 14px; }
     .field label { display: block; font-size: 12.5px; font-weight: 600; color: var(--ink-2); margin-bottom: 6px; }
     .field .input { width: 100%; }
@@ -490,81 +338,180 @@
     .badge-live { background: color-mix(in srgb, var(--ok) 14%, transparent); color: var(--ok); border-color: transparent; }
     .badge-accent { background: var(--accent-soft); color: var(--accent); border-color: transparent; }
 
-    /* Lobby Empty Hero Deck (Random hardware-well aesthetic) & Bento */
+    /* Lobby Hero Deck — Follows System Light & Dark Seamlessly */
     .lobby-hero {
       position: relative; overflow: hidden;
-      display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 24px; align-items: center;
-      padding: 26px 28px; margin-bottom: 16px;
-      border-radius: var(--r-card);
-      background: linear-gradient(180deg, #FFFFFF, #F3F6FC);
+      display: grid; grid-template-columns: minmax(0, 1.05fr) auto; gap: 28px; align-items: center;
+      padding: 30px 34px; margin-bottom: 20px;
+      border-radius: 22px;
+      background:
+        radial-gradient(500px 260px at 88% 18%, rgba(255, 184, 0, 0.16), transparent 68%),
+        radial-gradient(460px 260px at 12% 92%, rgba(0, 122, 255, 0.12), transparent 68%),
+        linear-gradient(155deg, #FFFFFF 0%, #F5F7FC 100%);
       border: 1px solid var(--line-2);
       color: var(--ink);
-      box-shadow: var(--shadow-card);
+      box-shadow: var(--shadow-float), inset 0 1px 0 rgba(255, 255, 255, 0.9);
     }
     html[data-theme="dark"] .lobby-hero {
-      background: linear-gradient(180deg, var(--well-bg), var(--well-bg-2));
-      border-color: var(--well-line); color: #F5F6FA;
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), var(--shadow-card);
+      background:
+        radial-gradient(520px 280px at 88% 20%, rgba(255, 184, 0, 0.22), transparent 68%),
+        radial-gradient(460px 260px at 14% 90%, rgba(10, 132, 255, 0.22), transparent 68%),
+        linear-gradient(155deg, #171A24 0%, #0E1017 55%, #0A0B10 100%);
+      border-color: rgba(255, 255, 255, 0.12);
+      color: #F5F6FA;
+      box-shadow: 0 26px 64px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(255, 184, 0, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.12);
     }
     .lobby-hero-kicker {
       display: inline-flex; align-items: center; gap: 7px;
-      font-family: var(--mono); font-size: 11.5px; font-weight: 600; color: var(--ink-2);
-      padding: 4px 10px; border-radius: 999px;
-      background: var(--bg-subtle); border: 1px solid var(--line);
+      font-family: var(--mono); font-size: 11.5px; font-weight: 700; color: var(--ok);
+      padding: 4px 12px; border-radius: 999px;
+      background: color-mix(in srgb, var(--ok) 12%, transparent);
+      border: 1px solid color-mix(in srgb, var(--ok) 26%, transparent);
       margin-bottom: 14px;
     }
-    html[data-theme="dark"] .lobby-hero-kicker {
-      color: rgba(245, 246, 250, 0.68);
-      background: rgba(255, 255, 255, 0.06); border-color: rgba(255, 255, 255, 0.09);
+    .lobby-hero-kicker i {
+      position: relative; width: 6px; height: 6px; border-radius: 50%; background: var(--ok);
+      box-shadow: 0 0 8px var(--ok);
     }
-    .lobby-hero-kicker i { width: 6px; height: 6px; border-radius: 50%; background: var(--ok); }
     .lobby-hero h2 {
-      font-family: var(--font-display); font-size: clamp(21px, 3vw, 27px); font-weight: 700;
-      letter-spacing: -0.025em; line-height: 1.25; color: var(--ink); margin-bottom: 8px;
+      font-family: var(--font-display); font-size: clamp(26px, 3.4vw, 34px); font-weight: 900;
+      letter-spacing: -0.03em; line-height: 1.15; color: var(--ink); margin-bottom: 10px;
     }
     html[data-theme="dark"] .lobby-hero h2 { color: #FFFFFF; }
-    .lobby-hero p { font-size: 13.5px; color: var(--ink-2); max-width: 480px; margin-bottom: 20px; }
-    html[data-theme="dark"] .lobby-hero p { color: rgba(245, 246, 250, 0.68); }
+    .lobby-hero p { font-size: 14px; color: var(--ink-2); max-width: 440px; margin-bottom: 22px; }
+    html[data-theme="dark"] .lobby-hero p { color: rgba(245, 246, 250, 0.72); }
     .lobby-hero-acts { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
     .lobby-hero .btn-ghost-dark {
-      height: 36px; padding: 0 16px; border-radius: var(--r-pill);
+      height: 38px; padding: 0 18px; border-radius: var(--r-pill);
       border: 1px solid var(--line-2); background: var(--surface); color: var(--ink);
       font-size: 13.5px; font-weight: 600; white-space: nowrap; transition: all 140ms var(--ease);
     }
     .lobby-hero .btn-ghost-dark:hover { background: var(--bg-subtle); }
     html[data-theme="dark"] .lobby-hero .btn-ghost-dark {
-      border-color: rgba(255, 255, 255, 0.16); background: rgba(255, 255, 255, 0.06); color: #F5F6FA;
+      border-color: rgba(255, 255, 255, 0.18); background: rgba(255, 255, 255, 0.07); color: #F5F6FA;
     }
-    html[data-theme="dark"] .lobby-hero .btn-ghost-dark:hover { background: rgba(255, 255, 255, 0.12); }
+    html[data-theme="dark"] .lobby-hero .btn-ghost-dark:hover { background: rgba(255, 255, 255, 0.14); border-color: rgba(255, 255, 255, 0.30); }
     .lobby-hero-visual {
-      display: flex; flex-direction: column; align-items: center; gap: 10px;
-      padding: 16px 22px; border-radius: var(--r-sub);
-      background: var(--bg-subtle); border: 1px solid var(--line);
+      position: relative; z-index: 2;
+      display: flex; flex-direction: column; align-items: center; gap: 12px;
+      padding: 20px 26px; border-radius: 18px;
+      background: color-mix(in srgb, var(--bg-subtle) 82%, var(--surface));
+      border: 1px solid var(--line);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.75);
+      min-width: 248px;
     }
     html[data-theme="dark"] .lobby-hero-visual {
-      background: rgba(255, 255, 255, 0.04); border-color: rgba(255, 255, 255, 0.08);
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0.02));
+      border-color: rgba(255, 255, 255, 0.12);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 14px 32px rgba(0, 0, 0, 0.45);
     }
     .lobby-hero-ox {
-      width: 78px; height: 78px; display: block;
+      width: 102px; height: 102px; display: block;
       image-rendering: pixelated; image-rendering: crisp-edges;
-      filter: drop-shadow(0 6px 14px rgba(17, 17, 20, 0.16));
-      animation: oxFloat 3.2s ease-in-out infinite;
+      transition: filter 340ms var(--ease), transform 340ms var(--spring);
+      filter: saturate(0.92) drop-shadow(0 8px 16px rgba(17, 17, 20, 0.14));
+      animation: oxFloat 3s ease-in-out infinite;
     }
-    html[data-theme="dark"] .lobby-hero-ox { filter: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.45)); }
-    .demo-tiles { display: flex; gap: 4px; }
+    /* Progressive saturation ramp by multiplier in carousel */
+    .hero-ox-stage.ox-sad .lobby-hero-ox {
+      filter: saturate(0.40) brightness(0.94) drop-shadow(0 6px 12px rgba(0, 0, 0, 0.16));
+    }
+    .hero-ox-stage.ox-1x .lobby-hero-ox {
+      filter: saturate(0.95) drop-shadow(0 8px 18px rgba(212, 155, 39, 0.25));
+    }
+    .hero-ox-stage.ox-sr .lobby-hero-ox {
+      filter: saturate(1.22) brightness(1.04) drop-shadow(0 10px 22px rgba(10, 132, 255, 0.42));
+    }
+    .hero-ox-stage.ox-ssr .lobby-hero-ox {
+      filter: saturate(1.48) brightness(1.08) drop-shadow(0 12px 26px rgba(255, 168, 0, 0.62));
+    }
+    .demo-tiles { display: flex; gap: 6px; }
     .demo-tile {
-      width: 24px; height: 28px; border-radius: 5px;
+      width: 36px; height: 44px; border-radius: 9px;
       display: flex; align-items: center; justify-content: center;
-      font-family: var(--mono); font-size: 13px; font-weight: 800;
+      font-family: var(--mono); font-size: 19px; font-weight: 900;
       background: var(--surface); border: 1px solid var(--line-2); color: var(--ink);
+      box-shadow: 0 2px 6px rgba(17, 17, 20, 0.06);
     }
-    .demo-tile.hi { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
-    .demo-tile.gold { border-color: var(--gold); background: var(--gold-soft); color: #8A610C; }
-    html[data-theme="dark"] .demo-tile { background: rgba(255, 255, 255, 0.08); border-color: rgba(255, 255, 255, 0.14); color: #FFFFFF; }
-    html[data-theme="dark"] .demo-tile.hi { border-color: #38F2E2; background: rgba(10, 200, 185, 0.28); color: #FFFFFF; }
-    html[data-theme="dark"] .demo-tile.gold { border-color: #F0C24B; background: rgba(240, 194, 75, 0.28); color: #FFF8DD; }
-    .demo-cap { font-family: var(--mono); font-size: 11px; color: var(--ink-2); }
-    html[data-theme="dark"] .demo-cap { color: rgba(245, 246, 250, 0.6); }
+    .demo-tile.hi {
+      border-color: color-mix(in srgb, var(--accent) 55%, transparent);
+      background: var(--accent-soft); color: var(--accent);
+    }
+    .demo-tile.gold {
+      border-color: color-mix(in srgb, var(--gold) 70%, transparent);
+      background: var(--gold-soft); color: #9A6600;
+    }
+    html[data-theme="dark"] .demo-tile {
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.05));
+      border-color: rgba(255, 255, 255, 0.18); color: #FFFFFF;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.35);
+    }
+    html[data-theme="dark"] .demo-tile.hi {
+      border-color: rgba(56, 242, 226, 0.85);
+      background: linear-gradient(180deg, rgba(56, 242, 226, 0.30), rgba(10, 132, 255, 0.16));
+      color: #8CF9EE; box-shadow: 0 0 16px rgba(56, 242, 226, 0.30);
+    }
+    html[data-theme="dark"] .demo-tile.gold {
+      border-color: rgba(255, 204, 51, 0.88);
+      background: linear-gradient(180deg, rgba(255, 196, 0, 0.34), rgba(255, 140, 0, 0.16));
+      color: #FFE066; box-shadow: 0 0 16px rgba(255, 184, 0, 0.34);
+    }
+    .demo-cap { font-family: var(--mono); font-size: 12px; font-weight: 600; color: var(--ink-2); }
+    html[data-theme="dark"] .demo-cap { color: rgba(245, 246, 250, 0.72); }
+
+    /* Elevated Hall-of-Fame Stat Cards with Distinct Accent Rim */
+    .stat-card { position: relative; overflow: hidden; transition: transform 180ms var(--ease), box-shadow 200ms var(--ease); }
+    .stat-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-float); }
+    .stat-card::after { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 3px; opacity: 0.9; }
+    .stat-card:nth-child(1)::after { background: linear-gradient(90deg, #0A84FF, #38F2E2); }
+    .stat-card:nth-child(2)::after { background: linear-gradient(90deg, #FFB800, #FF7A00); }
+    .stat-card:nth-child(3)::after { background: linear-gradient(90deg, #FF5C7A, #FF3B30); }
+    .stat-card:nth-child(4)::after { background: linear-gradient(90deg, #38F2E2, #BF5AF2); }
+    .stat-card:nth-child(2) .stat-v { color: var(--gold); }
+
+    /* Lightweight Circular Avatars & Account Personal Stats */
+    .av {
+      display: inline-flex; align-items: center; justify-content: center;
+      border-radius: 50%; flex-shrink: 0; overflow: hidden;
+      font-weight: 800; color: #FFFFFF; user-select: none;
+      border: 1px solid var(--line-2);
+      background: var(--bg-subtle);
+      object-fit: cover;
+    }
+    .av-img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .lb-row.clickable { cursor: pointer; border-radius: 10px; padding-left: 6px; padding-right: 6px; transition: background 140ms var(--ease); }
+    .lb-row.clickable:hover { background: var(--bg-subtle); }
+    .lb-user { display: flex; align-items: center; gap: 9px; min-width: 0; }
+    .profile-wrap { max-width: 860px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
+    .profile-hero {
+      padding: 22px 24px;
+      display: flex; align-items: center; justify-content: space-between; gap: 20px; flex-wrap: wrap;
+    }
+    .profile-id { display: flex; align-items: center; gap: 16px; min-width: 0; }
+    .profile-av-box { position: relative; width: 76px; height: 76px; flex-shrink: 0; }
+    .profile-meta h2 { font-family: var(--font-display); font-size: 21px; font-weight: 800; letter-spacing: -0.02em; }
+    .profile-meta p { font-size: 12.5px; color: var(--ink-3); margin-top: 3px; }
+    .profile-av-acts { display: flex; gap: 8px; flex-wrap: wrap; }
+    .profile-stats {
+      display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px;
+    }
+    .pstat {
+      padding: 13px 12px; border-radius: 13px;
+      background: var(--bg-subtle); border: 1px solid var(--line);
+      text-align: center;
+    }
+    .pstat-v { font-family: var(--font-display); font-size: 19px; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1.2; }
+    .pstat-k { font-size: 11.5px; color: var(--ink-2); margin-top: 4px; }
+    .pstat-s { font-size: 10.5px; color: var(--ink-3); margin-top: 2px; font-family: var(--mono); }
+    .pround-list { max-height: 280px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
+    .pround-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 10px 12px; border-radius: 11px; background: var(--bg-subtle); border: 1px solid var(--line);
+      font-size: 12.5px;
+    }
+    @media (max-width: 720px) {
+      .profile-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
 
     .lobby-bento {
       display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr); gap: 16px; align-items: stretch;
@@ -1421,7 +1368,7 @@
     <div class="gacha-ring" id="gachaRing"></div>
     <div class="gacha-flash" id="gachaFlash"></div>
     <div class="beat-stage" id="beatStage">
-      <img class="beat-ox" src="niu-mascot.png?v=2" alt="牛来海斗厅" />
+      <img class="beat-ox" src="niu-mascot.png?v=3" alt="牛来海斗厅" />
       <div class="beat-word" id="beatWord">无牛</div>
       <div class="beat-sub" id="beatSub">SCANNING</div>
       <div class="beat-ladder" id="beatLadder">
@@ -1440,7 +1387,7 @@
     </div>
     <div class="gacha-card" id="gachaCard">
       <div class="gacha-ox-wrap">
-        <img class="gacha-ox" src="niu-mascot.png?v=2" alt="牛来海斗厅" />
+        <img class="gacha-ox" src="niu-mascot.png?v=3" alt="牛来海斗厅" />
         <svg class="gacha-glasses" viewBox="0 0 28 8" shape-rendering="crispEdges">
           <rect x="0" y="1" width="28" height="2" fill="#111"/>
           <rect x="2" y="1" width="10" height="6" fill="#111"/>
@@ -1461,7 +1408,7 @@
   <header class="topbar">
     <div class="topbar-inner">
       <div class="brand">
-        <img class="brand-logo" src="niu-mascot.png?v=2" alt="牛来海斗厅" />
+        <img class="brand-logo" src="niu-mascot.png?v=3" alt="牛来海斗厅" />
         <div class="brand-name">牛来海斗厅</div>
       </div>
       <div class="tb-right" id="tbRight"></div>
@@ -1477,7 +1424,7 @@
       <button type="button" class="mascot-close" id="mascotClose" title="收起">×</button>
     </div>
     <button type="button" class="mascot-btn" id="mascotBtn" title="点我整活">
-      <img class="ox-sprite" src="niu-mascot.png?v=2" alt="牛来海斗厅看板娘" />
+      <img class="ox-sprite" src="niu-mascot.png?v=3" alt="牛来海斗厅看板娘" />
       <svg class="mascot-shades" viewBox="0 0 28 8" shape-rendering="crispEdges" aria-hidden="true">
         <rect x="0" y="1" width="28" height="2" fill="#111"/>
         <rect x="2" y="1" width="10" height="6" fill="#111"/>
@@ -1550,6 +1497,14 @@
     </div>
   </div>
 
+  <!-- Player Profile Stats Modal (click any friend in leaderboard) -->
+  <div class="mask" id="profileModal">
+    <div class="card modal" style="max-width:540px">
+      <div id="profileModalBody"></div>
+    </div>
+  </div>
+  <input type="file" id="avatarFile" accept="image/*" style="display:none" />
+
   <script>
     (() => {
       const API = "/niulai/svc";
@@ -1557,7 +1512,110 @@
       const toastEl = document.getElementById("toast");
       const scanFile = document.getElementById("scanFile");
       const scanCamera = document.getElementById("scanCamera");
+      const avatarFile = document.getElementById("avatarFile");
+      const profileModal = document.getElementById("profileModal");
       const gachaOverlay = document.getElementById("gachaOverlay");
+
+      if (profileModal) {
+        profileModal.onclick = (e) => { if (e.target === profileModal) profileModal.classList.remove("show"); };
+      }
+
+      function avatarColor(name) {
+        let h = 0;
+        const s = String(name || "N");
+        for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) % 360;
+        return `hsl(${h}, 64%, 46%)`;
+      }
+      function avatarHTML(name, url, size = 26) {
+        const ch = esc((String(name || "?").trim() || "?")[0].toUpperCase());
+        const fs = Math.max(10, Math.round(size * 0.44));
+        if (url) {
+          return `<span class="av" style="width:${size}px;height:${size}px;font-size:${fs}px;background:${avatarColor(name)}"><img class="av-img" src="${esc(url)}" alt="${esc(name)}" loading="lazy" onerror="this.remove()" /></span>`;
+        }
+        return `<span class="av" style="width:${size}px;height:${size}px;font-size:${fs}px;background:${avatarColor(name)}">${ch}</span>`;
+      }
+      function compressAvatarFile(file) {
+        return new Promise((resolve, reject) => {
+          const img = new Image(), url = URL.createObjectURL(file);
+          img.onload = () => {
+            URL.revokeObjectURL(url);
+            const side = Math.min(img.width, img.height);
+            const sx = Math.floor((img.width - side) / 2);
+            const sy = Math.floor((img.height - side) / 2);
+            const c = document.createElement("canvas");
+            c.width = 96; c.height = 96;
+            const ctx = c.getContext("2d");
+            ctx.imageSmoothingEnabled = true;
+            ctx.imageSmoothingQuality = "high";
+            ctx.drawImage(img, sx, sy, side, side, 0, 0, 96, 96);
+            let out = c.toDataURL("image/webp", 0.74);
+            if (!out.startsWith("data:image/webp")) out = c.toDataURL("image/jpeg", 0.72);
+            if (out.length > 26000) {
+              out = out.startsWith("data:image/webp") ? c.toDataURL("image/webp", 0.52) : c.toDataURL("image/jpeg", 0.52);
+            }
+            resolve(out);
+          };
+          img.onerror = () => { URL.revokeObjectURL(url); reject(new Error("无法读取所选图片")); };
+          img.src = url;
+        });
+      }
+      function renderStatsGridHTML(st) {
+        const sc = st.totalScore || 0;
+        const scCls = sc > 0 ? "pos" : (sc < 0 ? "neg" : "");
+        return `
+          <div class="profile-stats">
+            <div class="pstat"><div class="pstat-v ${scCls}">${sc > 0 ? "+" + sc : sc}</div><div class="pstat-k">生涯净积分</div><div class="pstat-s">总计 ${st.roundsPlayed || 0} 局</div></div>
+            <div class="pstat"><div class="pstat-v">${st.winRate || 0}%</div><div class="pstat-k">胜率</div><div class="pstat-s">胜 ${st.winRounds || 0} 局</div></div>
+            <div class="pstat"><div class="pstat-v" style="color:var(--gold)">${st.niuniuCount || 0}</div><div class="pstat-k">牛牛次数</div><div class="pstat-s">高牛 ${st.highNiuCount || 0} 次</div></div>
+            <div class="pstat"><div class="pstat-v">${(st.maxDamage || 0).toLocaleString("en-US")}</div><div class="pstat-k">最高伤害</div><div class="pstat-s">单局峰值</div></div>
+            <div class="pstat"><div class="pstat-v">${(st.avgDamage || 0).toLocaleString("en-US")}</div><div class="pstat-k">场均伤害</div><div class="pstat-s">通赔 ${st.underFiveCount || 0} 次</div></div>
+            <div class="pstat"><div class="pstat-v">${st.dealerCount || 0}</div><div class="pstat-k">当擂主</div><div class="pstat-s">胜率 ${st.dealerWinRate || 0}%</div></div>
+          </div>`;
+      }
+      function renderPersonalRoundsHTML(rounds) {
+        if (!rounds || !rounds.length) return `<div class="empty" style="padding:22px 10px">暂无对局战绩</div>`;
+        return `<div class="pround-list">${rounds.map((rd) => {
+          const ts = new Date(rd.createdAt).toLocaleString("zh-CN", { month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hour12: false });
+          const dc = rd.delta > 0 ? "pos" : (rd.delta < 0 ? "neg" : "");
+          return `<div class="pround-row">
+            <div style="min-width:0">
+              <div style="font-weight:700">${esc(rd.roomName)} · 第 ${rd.seq} 局 ${rd.isDealer ? `<span class="badge" style="margin-left:4px">擂主</span>` : ""}</div>
+              <div style="font-size:11.5px;color:var(--ink-3);font-family:var(--mono);margin-top:2px">${ts} · 伤害 ${rd.rawDamage.toLocaleString("en-US")} · ${esc(rd.shortLabel)}</div>
+            </div>
+            <div class="${dc}" style="font-family:var(--mono);font-size:15px;font-weight:800;flex-shrink:0">${rd.delta > 0 ? "+" + rd.delta : rd.delta}</div>
+          </div>`;
+        }).join("")}</div>`;
+      }
+      async function openPlayerProfileModal(userId) {
+        if (!userId || !profileModal) return;
+        const body = document.getElementById("profileModalBody");
+        body.innerHTML = `<div class="empty" style="padding:36px 0">正在加载玩家数据…</div>`;
+        profileModal.classList.add("show");
+        try {
+          const data = await api("GET", `/users/${encodeURIComponent(userId)}/stats`);
+          const u = data.user, st = data.stats;
+          body.innerHTML = `
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px">
+              <div style="display:flex;align-items:center;gap:12px">
+                ${avatarHTML(u.nickname, u.avatarUrl, 54)}
+                <div>
+                  <h2 style="margin:0">${esc(u.nickname)}</h2>
+                  <div style="font-size:12px;color:var(--ink-3);margin-top:2px">生涯个人战绩总览</div>
+                </div>
+              </div>
+              <button type="button" class="btn btn-ghost btn-sm" id="closeProfModalBtn">关闭</button>
+            </div>
+            ${renderStatsGridHTML(st)}
+            <div style="margin-top:16px">
+              <div style="font-size:13px;font-weight:700;margin-bottom:8px;color:var(--ink-2)">最近对局 (${(data.recentRounds || []).length})</div>
+              ${renderPersonalRoundsHTML(data.recentRounds)}
+            </div>`;
+          document.getElementById("closeProfModalBtn").onclick = () => profileModal.classList.remove("show");
+        } catch (e) {
+          body.innerHTML = `<div class="empty neg">${esc(e.message)}</div><div class="modal-acts"><button type="button" class="btn btn-ghost" id="closeProfErr">关闭</button></div>`;
+          document.getElementById("closeProfErr").onclick = () => profileModal.classList.remove("show");
+        }
+      }
 
       let soundOn = true;
       let authToken = "";
@@ -2137,105 +2195,37 @@
       function renderAuthGate() {
         renderTopbar("auth");
         appRoot.innerHTML = `
-          <div class="auth-stage">
-            <div class="auth-hero">
-              <div class="auth-hero-top">
-                <div class="auth-crest">
-                  <div class="auth-halo"></div>
-                  <div class="auth-ring"></div>
-                  <img class="auth-logo" src="niu-mascot.png?v=2" alt="牛来海斗厅" />
-                </div>
-                <div>
-                  <div class="auth-kicker">⚡ 海克斯大乱斗 · 好友算牛室</div>
-                  <h1>牛来<span class="hl-gold">海斗厅</span></h1>
-                </div>
-              </div>
-              <p class="auth-lead">打完一把海克斯大乱斗，直接拍照或 <code>Ctrl+V</code> 粘贴结算面板——AI 自动提取对英雄伤害、11 级递进验牛演出、最少笔数一键平账。</p>
-              <div class="card auth-demo">
-                <div class="auth-demo-head">
-                  <span>🎮 实时验牛演示（点数字体验）</span>
-                  <span style="font-weight:500;color:var(--ink-3)">金=凑十 · 青=牛数</span>
-                </div>
-                <div class="auth-demo-pills" id="adPills">
-                  <button type="button" class="ad-pill on" data-dmg="73550">73,550</button>
-                  <button type="button" class="ad-pill" data-dmg="59986">59,986</button>
-                  <button type="button" class="ad-pill" data-dmg="80678">80,678</button>
-                  <button type="button" class="ad-pill" data-dmg="9876">9,876</button>
-                </div>
-                <div class="auth-demo-stage" id="adStage"></div>
-              </div>
-              <div class="auth-feats">
-                <span class="auth-feat-chip">📸 拍照 / 截图识数</span>
-                <span class="auth-feat-chip">🔥 11 级递进开牌特效</span>
-                <span class="auth-feat-chip">🤝 多人实时 SSE 同步</span>
-              </div>
+          <div class="card auth-box">
+            <div class="auth-brand">
+              <img class="auth-logo" src="niu-mascot.png?v=3" alt="牛来海斗厅" />
+              <h1>牛来海斗厅</h1>
+              <p>海克斯大乱斗 · 伤害尾数验牛</p>
             </div>
-
-            <div class="auth-col-right">
-              <div class="card auth-box">
-                <div class="auth-box-head">
-                  <h2>${authMode === "login" ? "欢迎回到海斗厅" : "注册你的游戏原名"}</h2>
-                  <p>${authMode === "login" ? "使用 LOL 结算面板昵称登录即可开桌" : "昵称需与结算面板一致，方便截图自动匹配"}</p>
-                </div>
-                <div class="seg" style="width:100%;margin-bottom:18px">
-                  <button type="button" class="seg-btn ${authMode === "login" ? "active" : ""}" id="tabLogin" style="flex:1">登录</button>
-                  <button type="button" class="seg-btn ${authMode === "register" ? "active" : ""}" id="tabReg" style="flex:1">注册</button>
-                </div>
-                <div class="field">
-                  <label>真实游戏昵称</label>
-                  <input class="input" id="authNick" placeholder="LOL 结算面板昵称" maxlength="24" autocomplete="username" />
-                </div>
-                <div class="field">
-                  <label>密码</label>
-                  <input class="input" id="authPass" type="password" placeholder="4–32 位" maxlength="32" autocomplete="${authMode === "register" ? "new-password" : "current-password"}" />
-                </div>
-                <button type="button" class="btn btn-gold" id="authSubmitBtn" style="width:100%;height:42px;margin-top:6px;font-size:14.5px">
-                  ${authMode === "login" ? "进入海斗厅 →" : "注册并开桌 →"}
-                </button>
-              </div>
-              <details class="auth-rules" style="margin-top:0;max-width:400px">
-                <summary>3 句话看懂海斗验牛规则</summary>
-                <ul>
-                  <li><b>末五位算牛</b>：取对英雄伤害最后 5 位，任选 3 位凑 10 的倍数，余下 2 位之和的个位即牛数（0 为牛牛）；不足 5 位判无牛。</li>
-                  <li><b>尾数定擂主</b>：按末位数字 <b>0 &gt; 9 &gt; 8 &gt; … &gt; 1</b> 决出本局擂主（不足 5 位当擂主则通赔）。</li>
-                  <li><b>倍率与识图</b>：无牛~牛六 1× · 牛七八九 2× · 牛牛 3×；房主拍照或 <code>Ctrl+V</code> 粘贴结算图即可自动识数填入。</li>
-                </ul>
-              </details>
+            <div class="seg" style="width:100%;margin-bottom:18px">
+              <button type="button" class="seg-btn ${authMode === "login" ? "active" : ""}" id="tabLogin" style="flex:1">登录</button>
+              <button type="button" class="seg-btn ${authMode === "register" ? "active" : ""}" id="tabReg" style="flex:1">注册</button>
             </div>
+            <div class="field">
+              <label>真实游戏昵称</label>
+              <input class="input" id="authNick" placeholder="LOL 结算面板昵称" maxlength="24" autocomplete="username" />
+            </div>
+            <div class="field">
+              <label>密码</label>
+              <input class="input" id="authPass" type="password" placeholder="4–32 位" maxlength="32" autocomplete="${authMode === "register" ? "new-password" : "current-password"}" />
+            </div>
+            <button type="button" class="btn btn-primary" id="authSubmitBtn" style="width:100%;height:40px;margin-top:6px">
+              ${authMode === "login" ? "登录" : "注册"}
+            </button>
           </div>
+          <details class="auth-rules" style="max-width:380px">
+            <summary>3 句话看懂海斗验牛规则</summary>
+            <ul>
+              <li><b>末五位算牛</b>：取对英雄伤害最后 5 位，任选 3 位凑 10 的倍数，余下 2 位之和的个位即牛数（0 为牛牛）；不足 5 位判无牛。</li>
+              <li><b>尾数定擂主</b>：按末位数字 <b>0 &gt; 9 &gt; 8 &gt; … &gt; 1</b> 决出本局擂主（不足 5 位当擂主则通赔）。</li>
+              <li><b>倍率与识图</b>：无牛~牛六 1× · 牛七八九 2× · 牛牛 3×；房主拍照或 <code>Ctrl+V</code> 粘贴结算图即可自动识数填入。</li>
+            </ul>
+          </details>
         `;
-        const renderAuthDemo = (dmgNum) => {
-          const stage = document.getElementById("adStage");
-          if (!stage) return;
-          const s = String(dmgNum);
-          if (dmgNum < 10000) {
-            stage.innerHTML = `<div class="ad-tiles">${s.split("").map((d) => `<span class="ad-tile bad">${d}</span>`).join("")}</div><div class="ad-res"><b style="color:#FF7B73">不足五位</b><span>当擂主通赔 · 1×</span></div>`;
-            return;
-          }
-          const digits = s.slice(-5).split("").map(Number);
-          let best = 0, tri = [], pair = [];
-          for (let i = 0; i < 5; i++) for (let j = i + 1; j < 5; j++) for (let k = j + 1; k < 5; k++) {
-            if ((digits[i] + digits[j] + digits[k]) % 10 === 0) {
-              const p = [0,1,2,3,4].filter((x) => x !== i && x !== j && x !== k);
-              const lv = ((digits[p[0]] + digits[p[1]]) % 10) || 10;
-              if (lv > best) { best = lv; tri = [i,j,k]; pair = p; }
-            }
-          }
-          const labels = ["无牛","牛一","牛二","牛三","牛四","牛五","牛六","牛七","牛八","牛九","牛牛"];
-          const mult = best === 10 ? "3× 翻倍" : best >= 7 ? "2× 翻倍" : "1× 基础";
-          const col = best === 10 ? "#FFD54F" : best >= 7 ? "#67E8F9" : "#D8DCE6";
-          stage.innerHTML = `
-            <div class="ad-tiles">${digits.map((d, idx) => `<span class="ad-tile ${tri.includes(idx) ? "tri" : pair.includes(idx) ? "pair" : ""}">${d}</span>`).join("")}</div>
-            <div class="ad-res"><b style="color:${col}">${labels[best]}</b><span>${mult}</span></div>`;
-        };
-        renderAuthDemo(73550);
-        document.querySelectorAll("#adPills .ad-pill").forEach((b) => {
-          b.onclick = () => {
-            document.querySelectorAll("#adPills .ad-pill").forEach((x) => x.classList.remove("on"));
-            b.classList.add("on");
-            renderAuthDemo(Number(b.dataset.dmg));
-          };
-        });
         document.getElementById("tabLogin").onclick = () => { authMode = "login"; renderAuthGate(); };
         document.getElementById("tabReg").onclick = () => { authMode = "register"; renderAuthGate(); };
         const submit = async () => {
@@ -2274,34 +2264,94 @@
         renderHome(animateLatest);
       }
 
-      function renderAccountPage() {
+      async function renderAccountPage() {
         pageMode = "account";
         renderTopbar("account");
         appRoot.innerHTML = `
-          <div class="account-grid">
-            <div class="card panel">
-              <div class="panel-head"><div class="panel-title">修改游戏昵称</div></div>
-              <div class="field">
-                <label>真实游戏昵称（1–24 位）</label>
-                <input class="input" id="accNick" value="${esc(currentUser.nickname)}" maxlength="24" />
+          <div class="profile-wrap">
+            <div class="card profile-hero">
+              <div class="profile-id">
+                <div class="profile-av-box" id="myAvatarBox">${avatarHTML(currentUser.nickname, currentUser.avatarUrl, 76)}</div>
+                <div class="profile-meta">
+                  <h2>${esc(currentUser.nickname)}</h2>
+                  <p>头像自动压缩至 96×96 WebP（约 3 KB · 30 天本地缓存，极省流量）</p>
+                </div>
               </div>
-              <button type="button" class="btn btn-primary" id="saveNickBtn" style="width:100%">保存昵称</button>
+              <div class="profile-av-acts">
+                <button type="button" class="btn btn-primary btn-sm" id="uploadAvBtn">更换头像</button>
+                ${currentUser.avatarUrl ? `<button type="button" class="btn btn-ghost btn-sm" id="removeAvBtn">移除</button>` : ""}
+              </div>
             </div>
-            <div class="card panel">
-              <div class="panel-head"><div class="panel-title">修改登录密码</div></div>
-              <div class="field"><label>原密码</label><input class="input" id="accCurPass" type="password" maxlength="32" autocomplete="current-password" /></div>
-              <div class="field"><label>新密码（4–32 位）</label><input class="input" id="accNewPass" type="password" maxlength="32" autocomplete="new-password" /></div>
-              <div class="field"><label>确认新密码</label><input class="input" id="accNewPass2" type="password" maxlength="32" autocomplete="new-password" /></div>
-              <button type="button" class="btn btn-primary" id="savePassBtn" style="width:100%">修改密码</button>
+
+            <div class="card panel" style="margin-bottom:0">
+              <div class="panel-head">
+                <div class="panel-title">我的生涯数据</div>
+                <span class="badge" id="myRoundsBadge">加载中…</span>
+              </div>
+              <div id="myStatsGrid"><div class="empty" style="padding:18px 0">正在汇总战绩…</div></div>
+              <div style="margin-top:16px">
+                <div style="font-size:13px;font-weight:700;color:var(--ink-2);margin-bottom:8px">我的最近对局</div>
+                <div id="myRecentRounds"></div>
+              </div>
+            </div>
+
+            <div class="account-grid" style="margin:0;max-width:none">
+              <div class="card panel">
+                <div class="panel-head"><div class="panel-title">修改游戏昵称</div></div>
+                <div class="field">
+                  <label>真实游戏昵称（1–24 位）</label>
+                  <input class="input" id="accNick" value="${esc(currentUser.nickname)}" maxlength="24" />
+                </div>
+                <button type="button" class="btn btn-primary" id="saveNickBtn" style="width:100%">保存昵称</button>
+              </div>
+              <div class="card panel">
+                <div class="panel-head"><div class="panel-title">修改登录密码</div></div>
+                <div class="field"><label>原密码</label><input class="input" id="accCurPass" type="password" maxlength="32" autocomplete="current-password" /></div>
+                <div class="field"><label>新密码（4–32 位）</label><input class="input" id="accNewPass" type="password" maxlength="32" autocomplete="new-password" /></div>
+                <div class="field"><label>确认新密码</label><input class="input" id="accNewPass2" type="password" maxlength="32" autocomplete="new-password" /></div>
+                <button type="button" class="btn btn-primary" id="savePassBtn" style="width:100%">修改密码</button>
+              </div>
             </div>
           </div>
         `;
+
+        document.getElementById("uploadAvBtn").onclick = () => avatarFile.click();
+        avatarFile.onchange = async (e) => {
+          const f = e.target.files?.[0];
+          avatarFile.value = "";
+          if (!f) return;
+          const btn = document.getElementById("uploadAvBtn");
+          if (btn) { btn.disabled = true; btn.textContent = "压缩上传中…"; }
+          try {
+            const dataUrl = await compressAvatarFile(f);
+            const res = await api("POST", "/auth/avatar", { image: dataUrl });
+            currentUser = res.user;
+            toast(`头像已更新（仅 ${(res.bytes / 1024).toFixed(1)} KB）`);
+            renderAccountPage();
+          } catch (err) {
+            toast(err.message);
+            if (btn) { btn.disabled = false; btn.textContent = "更换头像"; }
+          }
+        };
+        const rmAv = document.getElementById("removeAvBtn");
+        if (rmAv) {
+          rmAv.onclick = async () => {
+            if (!confirm("确定移除当前头像吗？")) return;
+            try {
+              const res = await api("DELETE", "/auth/avatar");
+              currentUser = res.user;
+              toast("已移除头像");
+              renderAccountPage();
+            } catch (err) { toast(err.message); }
+          };
+        }
+
         const saveNick = async () => {
           const nickname = document.getElementById("accNick").value.trim();
           if (!nickname) return toast("请输入游戏昵称");
           if (nickname === currentUser.nickname) return toast("昵称未变化");
           const btn = document.getElementById("saveNickBtn"); btn.disabled = true;
-          try { const res = await api("POST", "/auth/profile", { nickname }); currentUser = res.user; renderTopbar("account"); toast("昵称已更新"); }
+          try { const res = await api("POST", "/auth/profile", { nickname }); currentUser = res.user; renderTopbar("account"); toast("昵称已更新"); renderAccountPage(); }
           catch (e) { toast(e.message); } finally { btn.disabled = false; }
         };
         document.getElementById("saveNickBtn").onclick = saveNick;
@@ -2326,6 +2376,19 @@
         document.getElementById("savePassBtn").onclick = savePass;
         document.getElementById("accNewPass2").onkeydown = (e) => { if (e.key === "Enter") savePass(); };
         updateMascotContext();
+
+        try {
+          const data = await api("GET", `/users/${encodeURIComponent(currentUser.id)}/stats`);
+          const sg = document.getElementById("myStatsGrid");
+          const rr = document.getElementById("myRecentRounds");
+          const rb = document.getElementById("myRoundsBadge");
+          if (rb) rb.textContent = `共 ${data.stats.roundsPlayed || 0} 局`;
+          if (sg) sg.innerHTML = renderStatsGridHTML(data.stats);
+          if (rr) rr.innerHTML = renderPersonalRoundsHTML(data.recentRounds);
+        } catch (err) {
+          const sg = document.getElementById("myStatsGrid");
+          if (sg) sg.innerHTML = `<div class="empty neg">${esc(err.message)}</div>`;
+        }
       }
 
       async function renderHome(animateLatest = false) {
@@ -2360,7 +2423,7 @@
                   ${r.dealerCapEnabled ? `<span class="badge">封顶 ${r.dealerCapValue}</span>` : ""}
                 </div>
                 <div class="members">
-                  ${(r.members || []).map((m) => `<span class="m-pill ${onlineSet.has(m.userId) ? "on" : ""}"><i></i>${esc(m.nickname)}</span>`).join("")}
+                  ${(r.members || []).map((m) => `<span class="m-pill ${onlineSet.has(m.userId) ? "on" : ""}" style="cursor:pointer" data-prof="${esc(m.userId)}"><i></i>${avatarHTML(m.nickname, m.avatarUrl, 18)}${esc(m.nickname)}</span>`).join("")}
                 </div>
               </div>
               <div class="room-head-acts" style="display:flex;gap:8px;flex-wrap:wrap">
@@ -2493,13 +2556,13 @@
                   <h2>开一桌海斗</h2>
                   <p>建房 · 拍结算图 · 自动验牛平账</p>
                   <div class="lobby-hero-acts">
-                    <button type="button" class="btn btn-primary" id="heroCreateBtn">新建房间</button>
+                    <button type="button" class="btn btn-gold" id="heroCreateBtn" style="height:38px;padding:0 20px">新建房间</button>
                     <button type="button" class="btn-ghost-dark" id="heroRefreshBtn">刷新</button>
                   </div>
                 </div>
                 <div class="lobby-hero-visual">
                   <div class="hero-ox-stage" id="heroOxStage">
-                    <img class="lobby-hero-ox" src="niu-mascot.png?v=2" alt="牛来海斗厅" />
+                    <img class="lobby-hero-ox" src="niu-mascot-vivid.png" alt="牛来海斗厅" />
                     <svg class="hero-shades" viewBox="0 0 28 8" shape-rendering="crispEdges" aria-hidden="true">
                       <rect x="0" y="1" width="28" height="2" fill="#111"/>
                       <rect x="2" y="1" width="10" height="6" fill="#111"/>
@@ -2565,11 +2628,14 @@
                 <button type="button" class="btn btn-ghost btn-sm" id="refreshGlobalBtn">刷新</button>
               </div>
               ${lb.length ? lb.map((p, i) => `
-                <div class="lb-row">
+                <div class="lb-row clickable" data-prof="${esc(p.playerId)}">
                   <div class="rank ${i === 0 ? "r1" : (i === 1 ? "r2" : (i === 2 ? "r3" : ""))}">${i + 1}</div>
-                  <div style="min-width:0">
-                    <div class="lb-name">${esc(p.name)}${p.playerId === currentUser.id ? `<span class="me-dot">我</span>` : ""}</div>
-                    <div class="lb-sub">${p.roundsPlayed}局 · 胜率${p.winRate}% · 牛牛${p.niuniuCount} · 均伤${p.avgDamage.toLocaleString("en-US")}</div>
+                  <div class="lb-user">
+                    ${avatarHTML(p.name, p.avatarUrl, 30)}
+                    <div style="min-width:0">
+                      <div class="lb-name">${esc(p.name)}${p.playerId === currentUser.id ? `<span class="me-dot">我</span>` : ""}</div>
+                      <div class="lb-sub">${p.roundsPlayed}局 · 胜率${p.winRate}% · 牛牛${p.niuniuCount} · 均伤${p.avgDamage.toLocaleString("en-US")}</div>
+                    </div>
                   </div>
                   <div class="lb-val ${p.totalScore > 0 ? "pos" : (p.totalScore < 0 ? "neg" : "")}">${p.totalScore > 0 ? "+" + p.totalScore : p.totalScore}</div>
                 </div>
@@ -3153,11 +3219,14 @@
           <div class="card panel">
             <div class="panel-head"><div class="panel-title">本房积分</div></div>
             ${r.leaderboard.map((p, i) => `
-              <div class="lb-row">
+              <div class="lb-row clickable" data-prof="${esc(p.playerId)}">
                 <div class="rank ${i === 0 ? "r1" : (i === 1 ? "r2" : (i === 2 ? "r3" : ""))}">${i + 1}</div>
-                <div style="min-width:0">
-                  <div class="lb-name">${esc(p.name)}${p.playerId === currentUser.id ? `<span class="me-dot">我</span>` : ""}</div>
-                  <div class="lb-sub">${p.roundsPlayed}局 · 牛牛${p.niuniuCount} · 擂主${p.dealerCount}</div>
+                <div class="lb-user">
+                  ${avatarHTML(p.name, p.avatarUrl, 26)}
+                  <div style="min-width:0">
+                    <div class="lb-name">${esc(p.name)}${p.playerId === currentUser.id ? `<span class="me-dot">我</span>` : ""}</div>
+                    <div class="lb-sub">${p.roundsPlayed}局 · 牛牛${p.niuniuCount} · 擂主${p.dealerCount}</div>
+                  </div>
                 </div>
                 <div class="lb-val ${p.totalScore > 0 ? "pos" : (p.totalScore < 0 ? "neg" : "")}">
                   ${p.totalScore > 0 ? "+" + p.totalScore : p.totalScore}
@@ -3197,7 +3266,7 @@
           return `
             <div class="gb-item">
               <div class="gb-head">
-                <span class="gb-author">${esc(m.nickname)}${isMine ? `<span class="me-dot">我</span>` : ""}</span>
+                <span class="gb-author" style="display:inline-flex;align-items:center;gap:6px;cursor:pointer" data-prof="${esc(m.userId)}">${avatarHTML(m.nickname, m.avatarUrl, 22)}${esc(m.nickname)}${isMine ? `<span class="me-dot">我</span>` : ""}</span>
                 <span>${ts}${isMine ? ` <button type="button" class="gb-del" data-gbdel="${m.id}" title="删除">×</button>` : ""}</span>
               </div>
               <div class="gb-text">${esc(m.text)}</div>
@@ -3217,11 +3286,11 @@
 
       let heroShowcaseTimer = null;
       const HERO_STATES = [
-        { oxCls: "ox-sad", pill: "无牛 · 空气牛", pillCls: "", digits: [1, 2, 4, 6, 8], cls: ["", "", "", "", ""], cap: "12,468 → 无牛" },
-        { oxCls: "",       pill: "牛三 · 1×",     pillCls: "", digits: [2, 4, 6, 1, 2], cls: ["hi", "hi", "hi", "gold", "gold"], cap: "24,612 → 牛三" },
-        { oxCls: "",       pill: "牛五 · 1×",     pillCls: "", digits: [3, 0, 2, 9, 1], cls: ["gold", "hi", "gold", "hi", "hi"], cap: "30,291 → 牛五" },
-        { oxCls: "ox-sr",  pill: "牛七 · 2×",     pillCls: "sr", digits: [4, 5, 1, 3, 4], cls: ["hi", "hi", "hi", "gold", "gold"], cap: "45,134 → 牛七" },
         { oxCls: "ox-ssr", pill: "牛牛 · 3×",     pillCls: "ssr", digits: [5, 5, 0, 2, 8], cls: ["hi", "hi", "hi", "gold", "gold"], cap: "55,028 → 牛牛！" },
+        { oxCls: "ox-sad", pill: "无牛 · 空气牛", pillCls: "",    digits: [1, 2, 4, 6, 8], cls: ["", "", "", "", ""], cap: "12,468 → 无牛" },
+        { oxCls: "ox-1x",  pill: "牛三 · 1×",     pillCls: "",    digits: [2, 4, 6, 1, 2], cls: ["hi", "hi", "hi", "gold", "gold"], cap: "24,612 → 牛三" },
+        { oxCls: "ox-1x",  pill: "牛五 · 1×",     pillCls: "",    digits: [3, 0, 2, 9, 1], cls: ["gold", "hi", "gold", "hi", "hi"], cap: "30,291 → 牛五" },
+        { oxCls: "ox-sr",  pill: "牛七 · 2×",     pillCls: "sr",  digits: [4, 5, 1, 3, 4], cls: ["hi", "hi", "hi", "gold", "gold"], cap: "45,134 → 牛七" },
       ];
       function startHeroShowcase() {
         clearInterval(heroShowcaseTimer);
@@ -3276,7 +3345,7 @@
           const isMine = m.userId === currentUser?.id;
           return `
             <div class="chat-msg ${isMine ? "mine" : ""}">
-              <div class="chat-meta"><b>${esc(m.nickname)}</b><span>${ts}</span></div>
+              <div class="chat-meta"><b style="display:inline-flex;align-items:center;gap:5px">${avatarHTML(m.nickname, m.avatarUrl, 18)}${esc(m.nickname)}</b><span>${ts}</span></div>
               <div class="chat-body">${esc(m.text)}</div>
             </div>
           `;
@@ -3699,6 +3768,13 @@
         card.style.setProperty("--mx", `${(e.clientX - rect.left).toFixed(1)}px`);
         card.style.setProperty("--my", `${(e.clientY - rect.top).toFixed(1)}px`);
       }, { passive: true });
+
+      // 点击任意玩家行/头像弹出个人数据卡
+      document.addEventListener("click", (e) => {
+        if (e.target && e.target.closest && e.target.closest("[data-gbdel]")) return;
+        const profEl = e.target && e.target.closest ? e.target.closest("[data-prof]") : null;
+        if (profEl && currentUser) openPlayerProfileModal(profEl.dataset.prof);
+      });
 
       boot();
     })();

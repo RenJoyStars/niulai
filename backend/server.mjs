@@ -8,9 +8,21 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PORT = Number(process.env.PORT || 3801);
 const DATA_DIR = process.env.DATA_DIR || path.join(__dirname, "data");
 const STORE_PATH = path.join(DATA_DIR, "store.json");
+const AVATAR_DIR = path.join(DATA_DIR, "avatars");
 const ZHIPU_API_KEY = (process.env.ZHIPU_API_KEY || "").trim();
 
 fs.mkdirSync(DATA_DIR, { recursive: true });
+fs.mkdirSync(AVATAR_DIR, { recursive: true });
+
+function getUserAvatarUrl(userOrId) {
+  const u = typeof userOrId === "string" ? store?.users?.[userOrId] : userOrId;
+  if (!u || !u.avatarVer) return "";
+  return `/niulai/svc/avatars/${encodeURIComponent(u.id)}?v=${u.avatarVer}`;
+}
+
+function serializeUserBasic(u) {
+  return { id: u.id, nickname: u.nickname, avatarUrl: getUserAvatarUrl(u) };
+}
 
 // ============================================================================
 // 核心规则引擎
@@ -327,7 +339,10 @@ export function buildRoomStats(room) {
   for (const r of room.rounds || []) {
     accumulateRound(map, r);
   }
-  const leaderboard = Array.from(map.values()).sort(
+  const leaderboard = Array.from(map.values()).map((st) => ({
+    ...st,
+    avatarUrl: getUserAvatarUrl(st.playerId),
+  })).sort(
     (a, b) => b.totalScore - a.totalScore || b.niuniuCount - a.niuniuCount || b.totalDamage - a.totalDamage
   );
   const transfers = computeMinimalTransfers(leaderboard);
@@ -355,6 +370,7 @@ export function buildGlobalStats(currentStore) {
     .filter((st) => st.roundsPlayed > 0)
     .map((st) => ({
       ...st,
+      avatarUrl: getUserAvatarUrl(st.playerId),
       avgDamage: st.roundsPlayed ? Math.round(st.totalDamage / st.roundsPlayed) : 0,
       winRate: st.roundsPlayed ? Math.round((st.winRounds / st.roundsPlayed) * 100) : 0,
     }))
@@ -457,7 +473,11 @@ function serializeRoomForClient(room, viewerUserId = "") {
     baseScore: room.baseScore,
     dealerCapEnabled: room.dealerCapEnabled,
     dealerCapValue: room.dealerCapValue,
-    members: room.members || [],
+    members: (room.members || []).map((m) => ({
+      ...m,
+      nickname: store.users[m.userId]?.nickname || m.nickname,
+      avatarUrl: getUserAvatarUrl(m.userId),
+    })),
     onlineUserIds,
     onlineCount: onlineUserIds.length,
     activeRound: room.activeRound || null,
@@ -465,6 +485,7 @@ function serializeRoomForClient(room, viewerUserId = "") {
     chat: (room.chat || []).slice(-80).map((m) => ({
       ...m,
       nickname: store.users[m.userId]?.nickname || m.nickname,
+      avatarUrl: m.userId ? getUserAvatarUrl(m.userId) : "",
     })),
     leaderboard,
     transfers,
@@ -923,6 +944,30 @@ const server = http.createServer(async (req, res) => {
       pathname = pathname.slice("/niulai/svc".length) || "/";
     }
 
+    // 静态头像只读接口（30 天强缓存，单张 2–5 KB，几乎零带宽消耗）
+    const mAvatarGet = req.method === "GET" && pathname.match(/^\/avatars\/([a-zA-Z0-9_-]+)$/);
+    if (mAvatarGet) {
+      const uid = mAvatarGet[1];
+      const uObj = store.users[uid];
+      if (!uObj || !uObj.avatarVer) {
+        res.writeHead(404);
+        return res.end();
+      }
+      const ext = uObj.avatarExt === "jpg" ? "jpg" : "webp";
+      const fp = path.join(AVATAR_DIR, `${uid}.${ext}`);
+      if (!fs.existsSync(fp)) {
+        res.writeHead(404);
+        return res.end();
+      }
+      const buf = fs.readFileSync(fp);
+      res.writeHead(200, {
+        "Content-Type": ext === "jpg" ? "image/jpeg" : "image/webp",
+        "Content-Length": buf.length,
+        "Cache-Control": "public, max-age=2592000, immutable",
+      });
+      return res.end(buf);
+    }
+
     if (req.method === "GET" && pathname === "/health") {
       return sendJSON(res, 200, {
         ok: true,
@@ -966,7 +1011,7 @@ const server = http.createServer(async (req, res) => {
       saveStore();
       return sendJSON(res, 200, {
         token,
-        user: { id: user.id, nickname: user.nickname },
+        user: serializeUserBasic(user),
       });
     }
 
@@ -990,14 +1035,14 @@ const server = http.createServer(async (req, res) => {
       saveStore();
       return sendJSON(res, 200, {
         token,
-        user: { id: user.id, nickname: user.nickname },
+        user: serializeUserBasic(user),
       });
     }
 
     if (req.method === "GET" && pathname === "/auth/me") {
       const user = getAuthUser(req, u);
       if (!user) return sendJSON(res, 401, { error: "请先登录" });
-      return sendJSON(res, 200, { user: { id: user.id, nickname: user.nickname } });
+      return sendJSON(res, 200, { user: serializeUserBasic(user) });
     }
 
     if (req.method === "POST" && pathname === "/auth/logout") {
@@ -1097,10 +1142,61 @@ const server = http.createServer(async (req, res) => {
       }
       saveStore();
       return sendJSON(res, 200, {
-        user: { id: user.id, nickname: user.nickname },
+        user: serializeUserBasic(user),
         changedNickname,
         changedPassword,
       });
+    }
+
+    // 头像上传（前端压至 96x96 WebP/JPEG，后端硬限 <= 24 KB，独立存盘不膨胀 store.json）
+    if (req.method === "POST" && pathname === "/auth/avatar") {
+      const user = getAuthUser(req, u);
+      if (!user) return sendJSON(res, 401, { error: "请先登录" });
+      const rl = checkRateLimit(`avatar:${user.id}`, 6, 60 * 1000);
+      if (!rl.ok) return sendJSON(res, 429, { error: `更换过于频繁，请 ${rl.retryAfterSec} 秒后再试` });
+      const body = await readBody(req, 64 * 1024);
+      const dataUrl = String(body.image || "");
+      const m = dataUrl.match(/^data:image\/(webp|jpeg|jpg);base64,([A-Za-z0-9+/=]+)$/);
+      if (!m) return sendJSON(res, 400, { error: "头像格式仅支持 WebP 或 JPEG" });
+      const ext = m[1] === "webp" ? "webp" : "jpg";
+      const buf = Buffer.from(m[2], "base64");
+      if (buf.length < 64 || buf.length > 24 * 1024) {
+        return sendJSON(res, 400, { error: "压缩后头像超过 24 KB 限制，请重新选择图片" });
+      }
+      // 清理旧格式文件避免残留
+      for (const oldExt of ["webp", "jpg"]) {
+        const oldPath = path.join(AVATAR_DIR, `${user.id}.${oldExt}`);
+        if (oldExt !== ext && fs.existsSync(oldPath)) {
+          try { fs.unlinkSync(oldPath); } catch {}
+        }
+      }
+      const tmp = path.join(AVATAR_DIR, `${user.id}.${ext}.tmp`);
+      const dst = path.join(AVATAR_DIR, `${user.id}.${ext}`);
+      fs.writeFileSync(tmp, buf);
+      fs.renameSync(tmp, dst);
+      user.avatarExt = ext;
+      user.avatarVer = Date.now();
+      saveStore(true);
+      for (const room of Object.values(store.rooms)) {
+        if (isRoomMember(room, user.id)) broadcastRoom(room.id, "room-update");
+      }
+      return sendJSON(res, 200, { ok: true, bytes: buf.length, user: serializeUserBasic(user) });
+    }
+
+    if (req.method === "DELETE" && pathname === "/auth/avatar") {
+      const user = getAuthUser(req, u);
+      if (!user) return sendJSON(res, 401, { error: "请先登录" });
+      for (const ext of ["webp", "jpg"]) {
+        const fp = path.join(AVATAR_DIR, `${user.id}.${ext}`);
+        if (fs.existsSync(fp)) { try { fs.unlinkSync(fp); } catch {} }
+      }
+      user.avatarVer = 0;
+      delete user.avatarExt;
+      saveStore(true);
+      for (const room of Object.values(store.rooms)) {
+        if (isRoomMember(room, user.id)) broadcastRoom(room.id, "room-update");
+      }
+      return sendJSON(res, 200, { ok: true, user: serializeUserBasic(user) });
     }
 
     // SSE 流支持一次性 ticket 鉴权（避免长期 Token 暴露在 URL 日志中），同时兼容旧版 token
@@ -1117,9 +1213,52 @@ const server = http.createServer(async (req, res) => {
       return sendJSON(res, 401, { error: "请先登录" });
     }
 
+    const mUserStats = req.method === "GET" && pathname.match(/^\/users\/([a-zA-Z0-9_-]+)\/stats$/);
+    if (mUserStats) {
+      const target = store.users[mUserStats[1]];
+      if (!target) return sendJSON(res, 404, { error: "玩家不存在" });
+      const st = initPlayerStat(target.id, target.nickname);
+      const map = new Map([[target.id, st]]);
+      const myRounds = [];
+      const collect = (r, roomName) => {
+        const me = (r.players || []).find((p) => p.playerId === target.id);
+        if (!me) return;
+        accumulateRound(map, { players: [me] });
+        myRounds.push({
+          id: r.id,
+          seq: r.seq,
+          roomName: roomName || r.roomName || "海斗房",
+          createdAt: r.createdAt,
+          dealerName: r.dealerName,
+          dealerAllLose: Boolean(r.dealerAllLose),
+          isDealer: me.isDealer,
+          rawDamage: me.rawDamage,
+          shortLabel: me.shortLabel,
+          level: me.level,
+          delta: me.delta,
+          note: me.note || "",
+        });
+      };
+      for (const room of Object.values(store.rooms || {})) {
+        for (const r of room.rounds || []) collect(r, room.name);
+      }
+      for (const r of store.archivedRounds || []) collect(r, r.roomName);
+      myRounds.sort((a, b) => b.createdAt - a.createdAt);
+      return sendJSON(res, 200, {
+        user: { ...serializeUserBasic(target), createdAt: target.createdAt },
+        stats: {
+          ...st,
+          avgDamage: st.roundsPlayed ? Math.round(st.totalDamage / st.roundsPlayed) : 0,
+          winRate: st.roundsPlayed ? Math.round((st.winRounds / st.roundsPlayed) * 100) : 0,
+          dealerWinRate: st.dealerCount ? Math.round((st.dealerPositiveCount / st.dealerCount) * 100) : 0,
+        },
+        recentRounds: myRounds.slice(0, 20),
+      });
+    }
+
     if (req.method === "GET" && pathname === "/users") {
       const users = Object.values(store.users)
-        .map((x) => ({ id: x.id, nickname: x.nickname }))
+        .map((x) => serializeUserBasic(x))
         .sort((a, b) => a.nickname.localeCompare(b.nickname, "zh-CN"));
       return sendJSON(res, 200, { users });
     }
@@ -1135,6 +1274,7 @@ const server = http.createServer(async (req, res) => {
         .map((m) => ({
           ...m,
           nickname: store.users[m.userId]?.nickname || m.nickname,
+          avatarUrl: getUserAvatarUrl(m.userId),
         }));
 
     if (req.method === "GET" && pathname === "/guestbook") {
