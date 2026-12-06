@@ -2274,7 +2274,6 @@
                 <div class="profile-av-box" id="myAvatarBox">${avatarHTML(currentUser.nickname, currentUser.avatarUrl, 76)}</div>
                 <div class="profile-meta">
                   <h2>${esc(currentUser.nickname)}</h2>
-                  <p>头像自动压缩至 96×96 WebP（约 3 KB · 30 天本地缓存，极省流量）</p>
                 </div>
               </div>
               <div class="profile-av-acts">
@@ -2326,7 +2325,7 @@
             const dataUrl = await compressAvatarFile(f);
             const res = await api("POST", "/auth/avatar", { image: dataUrl });
             currentUser = res.user;
-            toast(`头像已更新（仅 ${(res.bytes / 1024).toFixed(1)} KB）`);
+            toast("头像已更新");
             renderAccountPage();
           } catch (err) {
             toast(err.message);
