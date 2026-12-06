@@ -983,7 +983,7 @@
        Sassy Pixel Ox Mascot Guide (骚气像素黄牛看板娘)
        ========================================================================= */
     .mascot-guide {
-      position: fixed; right: 20px; bottom: 20px; z-index: 60;
+      position: fixed; right: 22px; bottom: 76px; z-index: 60;
       display: flex; align-items: flex-end; gap: 10px; pointer-events: none;
     }
     .mascot-bubble {
@@ -1072,7 +1072,24 @@
     @media (max-width: 640px) {
       .foot-inner { flex-direction: column; text-align: center; gap: 10px; padding: 0 14px; }
       .foot-links { justify-content: center; gap: 14px; }
+      footer { padding-bottom: 78px; }
     }
+    .auth-rules {
+      width: 100%; max-width: 392px; margin: 14px auto 0;
+      background: var(--surface); border: 1px solid var(--line);
+      border-radius: 14px; padding: 11px 16px;
+      font-size: 12.5px; color: var(--ink-2); line-height: 1.65;
+    }
+    .auth-rules summary {
+      cursor: pointer; font-weight: 600; color: var(--ink-2);
+      list-style: none; display: flex; align-items: center; justify-content: space-between;
+    }
+    .auth-rules summary::-webkit-details-marker { display: none; }
+    .auth-rules summary::after { content: "▾"; font-size: 12px; opacity: 0.65; transition: transform 160ms var(--ease); }
+    .auth-rules[open] summary::after { transform: rotate(180deg); }
+    .auth-rules ul { margin: 10px 0 2px; padding-left: 16px; }
+    .auth-rules li { margin-bottom: 4px; }
+    .auth-rules b { color: var(--ink); }
 
     @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
     @keyframes modalIn { from { opacity: 0; transform: translateY(8px) scale(0.98); } to { opacity: 1; transform: none; } }
@@ -1671,7 +1688,7 @@
       const mascotText = document.getElementById("mascotText");
       const mascotBtn = document.getElementById("mascotBtn");
       const mascotClose = document.getElementById("mascotClose");
-      let mascotDismissed = false;
+      let mascotDismissed = window.innerWidth <= 640;
       let mascotTipIdx = 0;
 
       const SASSY_LINES = [
@@ -1800,9 +1817,20 @@
       function saveLastRoom(id) { try { localStorage.setItem("niulai_last_room_id", id); } catch {} }
       function clearLastRoom() { try { localStorage.removeItem("niulai_last_room_id"); } catch {} }
 
-      function connectSSE(roomId) {
+      let sseConnectSeq = 0;
+      async function connectSSE(roomId) {
         if (sse) { sse.close(); sse = null; }
-        sse = new EventSource(`${API}/rooms/${roomId}/stream?${new URLSearchParams({ token: authToken })}`);
+        const seq = ++sseConnectSeq;
+        let queryStr = "";
+        try {
+          const tkRes = await api("POST", `/rooms/${roomId}/stream-ticket`);
+          if (seq !== sseConnectSeq) return;
+          queryStr = new URLSearchParams({ ticket: tkRes.ticket }).toString();
+        } catch {
+          if (seq !== sseConnectSeq) return;
+          queryStr = new URLSearchParams({ token: authToken }).toString();
+        }
+        sse = new EventSource(`${API}/rooms/${roomId}/stream?${queryStr}`);
         const onState = (ev, animate = false) => {
           try {
             const msg = JSON.parse(ev.data);
@@ -1924,6 +1952,14 @@
               ${authMode === "login" ? "登录" : "注册"}
             </button>
           </div>
+          <details class="auth-rules">
+            <summary>3 句话看懂海斗验牛规则</summary>
+            <ul>
+              <li><b>末五位算牛</b>：取对英雄伤害最后 5 位，任选 3 位凑 10 的倍数，余下 2 位之和的个位即牛数（0 为牛牛）；不足 5 位判无牛。</li>
+              <li><b>尾数定擂主</b>：按末位数字 <b>0 &gt; 9 &gt; 8 &gt; … &gt; 1</b> 决出本局擂主（不足 5 位当擂主则通赔）。</li>
+              <li><b>倍率与识图</b>：无牛~牛六 1× · 牛七八九 2× · 牛牛 3×；房主拍照或 <code>Ctrl+V</code> 粘贴结算图即可自动识数填入。</li>
+            </ul>
+          </details>
         `;
         document.getElementById("tabLogin").onclick = () => { authMode = "login"; renderAuthGate(); };
         document.getElementById("tabReg").onclick = () => { authMode = "register"; renderAuthGate(); };
@@ -3051,12 +3087,40 @@
               </select>
             </div>
           ` : ""}
+          ${(r.members || []).filter((m) => m.userId !== r.ownerId).length ? `
+            <div class="field" style="padding-top:10px;border-top:1px solid var(--line)">
+              <label>转让房主（移交后由新房主负责录数与开牌）</label>
+              <div style="display:flex;gap:8px">
+                <select class="input" id="transferOwnerSel" style="flex:1">
+                  ${(r.members || []).filter((m) => m.userId !== r.ownerId).map((m) => `<option value="${esc(m.userId)}">${esc(m.nickname)}</option>`).join("")}
+                </select>
+                <button type="button" class="btn btn-ghost btn-sm" id="transferOwnerBtn">转让</button>
+              </div>
+            </div>
+          ` : ""}
           <div class="modal-acts">
             <button type="button" class="btn btn-ghost" id="closeSettingsBtn">取消</button>
             <button type="button" class="btn btn-primary" id="saveSettingsBtn">保存设置</button>
           </div>
         `;
         document.getElementById("closeSettingsBtn").onclick = () => settingsModal.classList.remove("show");
+        const tBtn = document.getElementById("transferOwnerBtn");
+        if (tBtn) {
+          tBtn.onclick = async () => {
+            const sel = document.getElementById("transferOwnerSel");
+            const targetId = sel?.value;
+            const targetName = sel?.options[sel.selectedIndex]?.text || "";
+            if (!targetId) return;
+            if (!confirm(`确定将房主移交给「${targetName}」吗？移交后将由对方控制开局与结算。`)) return;
+            try {
+              const res = await api("POST", `/rooms/${r.id}/transfer-owner`, { targetUserId: targetId });
+              currentRoom = res.room;
+              settingsModal.classList.remove("show");
+              toast(`已将房主移交给 ${targetName}`);
+              renderHome(false);
+            } catch (e) { toast(e.message); }
+          };
+        }
         document.getElementById("saveSettingsBtn").onclick = async () => {
           try {
             const res = await api("POST", `/rooms/${r.id}/settings`, {

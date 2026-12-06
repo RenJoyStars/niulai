@@ -394,10 +394,39 @@ function loadStore() {
 
 let store = loadStore();
 
-function saveStore() {
+let saveTimer = null;
+function flushStoreNow() {
+  if (saveTimer) {
+    clearTimeout(saveTimer);
+    saveTimer = null;
+  }
   const tmp = STORE_PATH + ".tmp";
-  fs.writeFileSync(tmp, JSON.stringify(store, null, 2), "utf-8");
+  fs.writeFileSync(tmp, JSON.stringify(store), "utf-8");
   fs.renameSync(tmp, STORE_PATH);
+}
+
+function saveStore(immediate = true) {
+  if (immediate) {
+    flushStoreNow();
+    return;
+  }
+  if (saveTimer) return;
+  saveTimer = setTimeout(() => {
+    saveTimer = null;
+    try {
+      flushStoreNow();
+    } catch (e) {
+      console.error("[store] deferred save failed:", e);
+    }
+  }, 300);
+  saveTimer.unref?.();
+}
+
+for (const sig of ["SIGINT", "SIGTERM"]) {
+  process.on(sig, () => {
+    try { flushStoreNow(); } catch {}
+    process.exit(0);
+  });
 }
 
 const sseClients = new Map();
@@ -472,7 +501,7 @@ function pushSystemChat(room, text) {
   };
   room.chat.push(message);
   if (room.chat.length > 100) room.chat = room.chat.slice(-100);
-  saveStore();
+  saveStore(false);
   broadcastRoom(room.id, "room-chat", { message });
 }
 
@@ -489,10 +518,23 @@ setInterval(() => {
 }, 20000).unref();
 
 const EMPTY_ROOM_TTL_MS = 60 * 60 * 1000; // 房间无人超过 1 小时自动解散
+const SESSION_TTL_MS = 30 * 24 * 60 * 60 * 1000; // 登录会话 30 天自动过期
+
+function cleanupExpiredSessions() {
+  const now = Date.now();
+  let changed = false;
+  for (const [tk, sess] of Object.entries(store.sessions || {})) {
+    if (!sess || !sess.userId || !store.users[sess.userId] || now - (sess.createdAt || 0) > SESSION_TTL_MS) {
+      delete store.sessions[tk];
+      changed = true;
+    }
+  }
+  return changed;
+}
 
 function cleanupEmptyRooms() {
   const now = Date.now();
-  let changed = false;
+  let changed = cleanupExpiredSessions();
   for (const [roomId, room] of Object.entries(store.rooms)) {
     if (getOnlineCount(roomId) > 0) {
       if (room.emptySince) {
@@ -574,6 +616,7 @@ ${hintLines.join("\n")}
     try {
       const resp = await fetch("https://open.bigmodel.cn/api/paas/v4/chat/completions", {
         method: "POST",
+        signal: AbortSignal.timeout(25000),
         headers: {
           Authorization: `Bearer ${ZHIPU_API_KEY}`,
           "Content-Type": "application/json",
@@ -727,9 +770,81 @@ function applyScannedPlayersToActiveRound(activeRound, scannedPlayers, uploaderN
 // HTTP 工具函数、鉴权与路由（严格要求登录，无游客）
 // ============================================================================
 
-function hashSecret(s, salt = "niulai") {
+function hashSecretLegacy(s, salt = "niulai") {
   return crypto.createHash("sha256").update(`${salt}:${String(s || "")}`).digest("hex");
 }
+
+function hashSecret(s, salt = "niulai") {
+  return "scrypt$" + crypto.scryptSync(String(s || ""), String(salt || "niulai"), 32).toString("hex");
+}
+
+function safeEqualHex(a, b) {
+  const ba = Buffer.from(String(a || ""), "utf-8");
+  const bb = Buffer.from(String(b || ""), "utf-8");
+  if (ba.length !== bb.length) return false;
+  return crypto.timingSafeEqual(ba, bb);
+}
+
+function verifySecret(plain, salt, storedHash) {
+  const h = String(storedHash || "");
+  if (h.startsWith("scrypt$")) {
+    return { ok: safeEqualHex(hashSecret(plain, salt), h), needsUpgrade: false };
+  }
+  const ok = safeEqualHex(hashSecretLegacy(plain, salt), h);
+  return { ok, needsUpgrade: ok };
+}
+
+// 零依赖内存滑动窗口限流（防止暴力试密与刷智谱识图额度）
+const rateBuckets = new Map();
+function checkRateLimit(key, limit, windowMs) {
+  const now = Date.now();
+  let arr = rateBuckets.get(key);
+  if (!arr) {
+    arr = [];
+    rateBuckets.set(key, arr);
+  }
+  while (arr.length && now - arr[0] > windowMs) arr.shift();
+  if (arr.length >= limit) {
+    const retryAfterSec = Math.max(1, Math.ceil((windowMs - (now - arr[0])) / 1000));
+    return { ok: false, retryAfterSec };
+  }
+  arr.push(now);
+  return { ok: true, retryAfterSec: 0 };
+}
+setInterval(() => {
+  const now = Date.now();
+  for (const [k, arr] of rateBuckets.entries()) {
+    if (!arr.length || now - arr[arr.length - 1] > 24 * 60 * 60 * 1000) rateBuckets.delete(k);
+  }
+}, 10 * 60 * 1000).unref();
+
+function getClientIp(req) {
+  const xri = String(req.headers["x-real-ip"] || "").trim();
+  if (xri) return xri;
+  const xff = String(req.headers["x-forwarded-for"] || "").split(",")[0].trim();
+  return xff || req.socket?.remoteAddress || "unknown";
+}
+
+// 短效一次性 SSE 票据（30 秒过期，避免长期登录 Token 暴露在 Nginx URL 日志中）
+const sseTickets = new Map();
+function issueSseTicket(userId, roomId) {
+  const ticket = "st_" + crypto.randomBytes(18).toString("hex");
+  sseTickets.set(ticket, { userId, roomId, expiresAt: Date.now() + 30 * 1000 });
+  return ticket;
+}
+function consumeSseTicket(ticket, roomId) {
+  const rec = sseTickets.get(ticket);
+  if (!rec) return null;
+  sseTickets.delete(ticket);
+  if (Date.now() > rec.expiresAt || rec.roomId !== roomId) return null;
+  return store.users[rec.userId] || null;
+}
+setInterval(() => {
+  const now = Date.now();
+  for (const [k, v] of sseTickets.entries()) {
+    if (now > v.expiresAt) sseTickets.delete(k);
+  }
+}, 60 * 1000).unref();
 
 function sendJSON(res, code, data) {
   const body = JSON.stringify(data);
@@ -777,6 +892,11 @@ function getAuthUser(req, u) {
   if (!token) return null;
   const sess = store.sessions[token];
   if (!sess) return null;
+  if (Date.now() - (sess.createdAt || 0) > SESSION_TTL_MS) {
+    delete store.sessions[token];
+    saveStore(false);
+    return null;
+  }
   return store.users[sess.userId] || null;
 }
 
@@ -814,6 +934,8 @@ const server = http.createServer(async (req, res) => {
 
     // 账号注册 / 登录
     if (req.method === "POST" && pathname === "/auth/register") {
+      const rl = checkRateLimit(`reg:${getClientIp(req)}`, 10, 5 * 60 * 1000);
+      if (!rl.ok) return sendJSON(res, 429, { error: `操作过于频繁，请 ${rl.retryAfterSec} 秒后再试` });
       const body = await readBody(req);
       const nickname = String(body.nickname || "").trim();
       const password = String(body.password || "").trim();
@@ -849,13 +971,19 @@ const server = http.createServer(async (req, res) => {
     }
 
     if (req.method === "POST" && pathname === "/auth/login") {
+      const rl = checkRateLimit(`login:${getClientIp(req)}`, 15, 5 * 60 * 1000);
+      if (!rl.ok) return sendJSON(res, 429, { error: `尝试次数过多，请 ${rl.retryAfterSec} 秒后再试` });
       const body = await readBody(req);
       const nickname = String(body.nickname || "").trim();
       const password = String(body.password || "").trim();
       const nicknameKey = nickname.toLowerCase();
       const user = Object.values(store.users).find((x) => x.nicknameKey === nicknameKey);
-      if (!user || hashSecret(password, user.salt) !== user.passHash) {
+      const v = user ? verifySecret(password, user.salt, user.passHash) : { ok: false, needsUpgrade: false };
+      if (!user || !v.ok) {
         return sendJSON(res, 401, { error: "昵称或密码错误" });
+      }
+      if (v.needsUpgrade) {
+        user.passHash = hashSecret(password, user.salt);
       }
       const token = crypto.randomBytes(24).toString("hex");
       store.sessions[token] = { userId: user.id, createdAt: Date.now() };
@@ -946,7 +1074,7 @@ const server = http.createServer(async (req, res) => {
       if (body.newPassword !== undefined && String(body.newPassword).length > 0) {
         const curPass = String(body.currentPassword || "").trim();
         const newPass = String(body.newPassword || "").trim();
-        if (hashSecret(curPass, user.salt) !== user.passHash) {
+        if (!verifySecret(curPass, user.salt, user.passHash).ok) {
           return sendJSON(res, 403, { error: "原密码不正确" });
         }
         if (newPass.length < 4 || newPass.length > 32) {
@@ -975,8 +1103,16 @@ const server = http.createServer(async (req, res) => {
       });
     }
 
+    // SSE 流支持一次性 ticket 鉴权（避免长期 Token 暴露在 URL 日志中），同时兼容旧版 token
+    const mSseEarly = req.method === "GET" && pathname.match(/^\/rooms\/([a-zA-Z0-9_-]+)\/stream$/);
+    let sseTicketUser = null;
+    if (mSseEarly) {
+      const tk = u.searchParams.get("ticket");
+      if (tk) sseTicketUser = consumeSseTicket(tk.trim(), mSseEarly[1]);
+    }
+
     // 以下接口严格要求已登录
-    const user = getAuthUser(req, u);
+    const user = sseTicketUser || getAuthUser(req, u);
     if (!user) {
       return sendJSON(res, 401, { error: "请先登录" });
     }
@@ -1006,6 +1142,8 @@ const server = http.createServer(async (req, res) => {
     }
 
     if (req.method === "POST" && pathname === "/guestbook") {
+      const rl = checkRateLimit(`gb:${user.id}`, 10, 60 * 1000);
+      if (!rl.ok) return sendJSON(res, 429, { error: `发言太快了，请 ${rl.retryAfterSec} 秒后再试` });
       const body = await readBody(req);
       const text = String(body.text || "").trim().slice(0, 200);
       if (!text) return sendJSON(res, 400, { error: "请输入留言内容" });
@@ -1100,13 +1238,17 @@ const server = http.createServer(async (req, res) => {
     }
 
     if (req.method === "POST" && subPath === "join") {
+      const rl = checkRateLimit(`join:${getClientIp(req)}`, 15, 5 * 60 * 1000);
+      if (!rl.ok) return sendJSON(res, 429, { error: `尝试过于频繁，请 ${rl.retryAfterSec} 秒后再试` });
       const body = await readBody(req);
       const already = isRoomMember(room, user.id);
       if (!already) {
         const pass = String(body.password || "").trim();
-        if (hashSecret(pass) !== room.passHash) {
+        const pv = verifySecret(pass, "niulai", room.passHash);
+        if (!pv.ok) {
           return sendJSON(res, 403, { error: "密码错误" });
         }
+        if (pv.needsUpgrade) room.passHash = hashSecret(pass);
         addRoomMember(room, user);
         if (room.activeRound && !room.activeRound.entries.some((e) => e.playerId === user.id)) {
           room.activeRound.entries.push({
@@ -1129,6 +1271,11 @@ const server = http.createServer(async (req, res) => {
       return sendJSON(res, 403, { error: "请先加入房间" });
     }
 
+    if (req.method === "POST" && subPath === "stream-ticket") {
+      const ticket = issueSseTicket(user.id, roomId);
+      return sendJSON(res, 200, { ticket });
+    }
+
     if (req.method === "GET" && subPath === "stream") {
       res.writeHead(200, {
         "Content-Type": "text/event-stream; charset=utf-8",
@@ -1142,7 +1289,7 @@ const server = http.createServer(async (req, res) => {
       sseClients.get(roomId).add(clientItem);
       if (room.emptySince) {
         room.emptySince = null;
-        saveStore();
+        saveStore(false);
       }
       if (!wasOnline) {
         pushSystemChat(room, `${user.nickname} 进入了房间`);
@@ -1169,7 +1316,7 @@ const server = http.createServer(async (req, res) => {
           }
           if (getOnlineCount(roomId) === 0) {
             store.rooms[roomId].emptySince = Date.now();
-            saveStore();
+            saveStore(false);
           }
         }
         broadcastRoom(roomId, "presence");
@@ -1275,7 +1422,7 @@ const server = http.createServer(async (req, res) => {
       return sendJSON(res, 200, { room: serializeRoomForClient(room, user.id) });
     }
 
-    // 房主拍照/上传截图识图（严格仅限房主，仅自动补充已注册账号）
+    // 房主拍照/上传截图识图（严格仅限房主，带频率限制保护智谱 API 额度）
     if (req.method === "POST" && subPath === "active-round/scan") {
       if (room.ownerId !== user.id) {
         return sendJSON(res, 403, { error: "仅房主可识图导入伤害" });
@@ -1283,6 +1430,10 @@ const server = http.createServer(async (req, res) => {
       if (!room.activeRound) {
         return sendJSON(res, 400, { error: "请先开启新局" });
       }
+      const rlMin = checkRateLimit(`scan-m:${user.id}`, 6, 60 * 1000);
+      if (!rlMin.ok) return sendJSON(res, 429, { error: `识图过于频繁，请 ${rlMin.retryAfterSec} 秒后再试` });
+      const rlDay = checkRateLimit(`scan-d:${user.id}`, 40, 24 * 60 * 60 * 1000);
+      if (!rlDay.ok) return sendJSON(res, 429, { error: "今日识图次数已达上限（40 次），请手动录入" });
       const body = await readBody(req, 6 * 1024 * 1024);
       const imageDataUrl = String(body.image || "");
       if (!imageDataUrl.startsWith("data:image/")) {
@@ -1373,6 +1524,8 @@ const server = http.createServer(async (req, res) => {
     }
 
     if (req.method === "POST" && subPath === "chat") {
+      const rl = checkRateLimit(`chat:${user.id}`, 20, 60 * 1000);
+      if (!rl.ok) return sendJSON(res, 429, { error: `发言太快了，请 ${rl.retryAfterSec} 秒后再试` });
       const body = await readBody(req);
       const text = String(body.text || "").trim().slice(0, 200);
       if (!text) return sendJSON(res, 400, { error: "请输入聊天内容" });
@@ -1387,9 +1540,31 @@ const server = http.createServer(async (req, res) => {
       room.chat.push(message);
       if (room.chat.length > 100) room.chat = room.chat.slice(-100);
       room.updatedAt = Date.now();
-      saveStore();
+      saveStore(false);
       broadcastRoom(roomId, "room-chat", { message });
       return sendJSON(res, 200, { ok: true, message, room: serializeRoomForClient(room, user.id) });
+    }
+
+    if (req.method === "POST" && subPath === "transfer-owner") {
+      if (room.ownerId !== user.id) return sendJSON(res, 403, { error: "仅房主可转让房主" });
+      const body = await readBody(req);
+      const targetId = String(body.targetUserId || "").trim();
+      if (!targetId || targetId === user.id) {
+        return sendJSON(res, 400, { error: "请选择其他房间成员" });
+      }
+      const member = (room.members || []).find((m) => m.userId === targetId);
+      if (!member) {
+        return sendJSON(res, 404, { error: "该玩家不在房间内" });
+      }
+      const prevName = user.nickname;
+      const nextName = store.users[targetId]?.nickname || member.nickname;
+      room.ownerId = targetId;
+      room.ownerName = nextName;
+      room.updatedAt = Date.now();
+      saveStore(true);
+      pushSystemChat(room, `${prevName} 将房主移交给了 ${nextName}`);
+      broadcastRoom(roomId, "room-update");
+      return sendJSON(res, 200, { ok: true, room: serializeRoomForClient(room, user.id) });
     }
 
     if (req.method === "POST" && subPath === "settings") {
