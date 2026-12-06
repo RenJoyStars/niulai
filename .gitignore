@@ -6,3 +6,5 @@ backend/data/
 *.bak*
 store.json
 *.log
+.local-assets/
+switch-skin.sh

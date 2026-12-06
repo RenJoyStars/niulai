@@ -4,7 +4,11 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>牛来海斗厅</title>
-  <link rel="icon" type="image/png" href="favicon.png?v=3" />
+  <link rel="icon" type="image/png" href="favicon.png?v=6" />
+  <link rel="apple-touch-icon" href="share-icon.png?v=6" />
+  <meta property="og:title" content="牛来海斗厅" />
+  <meta property="og:description" content="海克斯大乱斗 · 伤害尾数验牛" />
+  <meta property="og:image" content="https://renqiaoyi.cn/niulai/share-icon.png?v=6" />
   <style>
     :root {
       --bg: #FBFBFD;
@@ -128,10 +132,13 @@
     }
 
     /* Sticky Frosted Topbar (Random style, aligned with 1020px container) */
+    body { padding-top: calc(54px + env(safe-area-inset-top)); }
     .topbar {
-      position: sticky; top: 0; z-index: 40;
-      height: 54px;
-      background: color-mix(in srgb, var(--bg) 78%, transparent);
+      position: fixed; top: 0; left: 0; right: 0; z-index: 40;
+      height: calc(54px + env(safe-area-inset-top));
+      padding-top: env(safe-area-inset-top);
+      transform: translateZ(0); -webkit-transform: translateZ(0);
+      background: color-mix(in srgb, var(--bg) 82%, transparent);
       backdrop-filter: saturate(180%) blur(20px);
       -webkit-backdrop-filter: saturate(180%) blur(20px);
       border-bottom: 1px solid var(--line);
@@ -143,7 +150,7 @@
     }
     .brand { display: inline-flex; align-items: center; gap: 9px; flex-shrink: 0; }
     .brand-logo {
-      width: 28px; height: 28px; display: block;
+      width: 36px; height: 36px; display: block;
       image-rendering: pixelated; image-rendering: crisp-edges;
       transition: transform 220ms var(--spring);
     }
@@ -405,25 +412,73 @@
       border-color: rgba(255, 255, 255, 0.12);
       box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 14px 32px rgba(0, 0, 0, 0.45);
     }
-    .lobby-hero-ox {
-      width: 102px; height: 102px; display: block;
+    /* Unified zero-offset 4-tier Hero Ox Rig */
+    @keyframes heroBreath {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-5px); }
+    }
+    .hero-ox-stage {
+      position: relative; width: 104px; height: 104px;
+      display: flex; align-items: center; justify-content: center;
+      animation: heroBreath 2.6s ease-in-out infinite;
+      will-change: transform;
+    }
+    .hero-ox-aura {
+      position: absolute; inset: 4px; border-radius: 50%;
+      pointer-events: none; opacity: 0.55;
+      transition: background 420ms var(--ease), transform 420ms var(--spring), opacity 380ms var(--ease);
+    }
+    .hero-ox-rig {
+      position: relative; width: 100%; height: 100%;
+      transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1), filter 380ms var(--ease);
+      will-change: transform, filter;
+    }
+    .hero-ox-rig .lobby-hero-ox {
+      position: absolute; inset: 0; width: 100%; height: 100%;
+      display: block; object-fit: contain;
       image-rendering: pixelated; image-rendering: crisp-edges;
-      transition: filter 340ms var(--ease), transform 340ms var(--spring);
-      filter: saturate(0.92) drop-shadow(0 8px 16px rgba(17, 17, 20, 0.14));
-      animation: oxFloat 3s ease-in-out infinite;
+      opacity: 0; pointer-events: none;
+      transition: opacity 220ms var(--ease);
     }
-    /* Progressive saturation ramp by multiplier in carousel */
-    .hero-ox-stage.ox-sad .lobby-hero-ox {
-      filter: saturate(0.40) brightness(0.94) drop-shadow(0 6px 12px rgba(0, 0, 0, 0.16));
+    /* Tier 1: 无牛 (0×) - 全彩哭脸 + 浅蓝泪光 + 微垂头 */
+    .hero-ox-stage.ox-sad .ox-sad-img { opacity: 1; }
+    .hero-ox-stage.ox-sad .hero-ox-rig {
+      transform: translateY(3px) rotate(-3deg) scale(0.95);
+      filter: drop-shadow(0 6px 14px rgba(56, 161, 255, 0.34));
     }
-    .hero-ox-stage.ox-1x .lobby-hero-ox {
-      filter: saturate(0.95) drop-shadow(0 8px 18px rgba(212, 155, 39, 0.25));
+    .hero-ox-stage.ox-sad .hero-ox-aura {
+      background: radial-gradient(circle, rgba(56, 161, 255, 0.28) 0%, transparent 70%);
+      transform: scale(0.92);
     }
-    .hero-ox-stage.ox-sr .lobby-hero-ox {
-      filter: saturate(1.22) brightness(1.04) drop-shadow(0 10px 22px rgba(10, 132, 255, 0.42));
+    /* Tier 2: 牛1-牛6 (1×) - 常驻原色微笑 + 稳重正立 */
+    .hero-ox-stage.ox-1x .ox-1x-img { opacity: 1; }
+    .hero-ox-stage.ox-1x .hero-ox-rig {
+      transform: translateY(0px) rotate(0deg) scale(1.0);
+      filter: drop-shadow(0 8px 16px rgba(17, 17, 20, 0.18));
     }
-    .hero-ox-stage.ox-ssr .lobby-hero-ox {
-      filter: saturate(1.48) brightness(1.08) drop-shadow(0 12px 26px rgba(255, 168, 0, 0.62));
+    .hero-ox-stage.ox-1x .hero-ox-aura {
+      background: radial-gradient(circle, rgba(212, 155, 39, 0.16) 0%, transparent 70%);
+      transform: scale(1.0);
+    }
+    /* Tier 3: 牛7-牛9 (2×) - 高饱和活力微笑 + 青蓝光环 + 昂扬放大 */
+    .hero-ox-stage.ox-sr .ox-sr-img { opacity: 1; }
+    .hero-ox-stage.ox-sr .hero-ox-rig {
+      transform: translateY(-2px) rotate(2.5deg) scale(1.06);
+      filter: saturate(1.16) brightness(1.03) drop-shadow(0 10px 22px rgba(10, 132, 255, 0.45));
+    }
+    .hero-ox-stage.ox-sr .hero-ox-aura {
+      background: radial-gradient(circle, rgba(10, 160, 255, 0.36) 0%, transparent 72%);
+      transform: scale(1.12); opacity: 0.78;
+    }
+    /* Tier 4: 牛牛 (3×) - 像素墨镜 + 鎏金光环 + 霸气高光 */
+    .hero-ox-stage.ox-ssr .ox-cool { opacity: 1; }
+    .hero-ox-stage.ox-ssr .hero-ox-rig {
+      transform: translateY(-4px) rotate(-2.5deg) scale(1.12);
+      filter: saturate(1.24) brightness(1.06) drop-shadow(0 12px 26px rgba(248, 192, 42, 0.72));
+    }
+    .hero-ox-stage.ox-ssr .hero-ox-aura {
+      background: radial-gradient(circle, rgba(248, 192, 42, 0.48) 0%, transparent 72%);
+      transform: scale(1.22); opacity: 0.92;
     }
     .demo-tiles { display: flex; gap: 6px; }
     .demo-tile {
@@ -679,8 +734,14 @@
     html:not([data-theme="dark"]) .stage-well .pc-raw { color: var(--ink-2); }
     html:not([data-theme="dark"]) .stage-well .bar-track { background: rgba(17, 17, 20, 0.08); }
     html:not([data-theme="dark"]) .stage-well .tile { background: #FFFFFF; border-color: var(--line-2); color: var(--ink); box-shadow: 0 2px 6px rgba(17, 17, 20, 0.08); }
-    html:not([data-theme="dark"]) .stage-well .tile.triple { background: rgba(0, 122, 255, 0.12); border-color: var(--accent); color: var(--accent); }
-    html:not([data-theme="dark"]) .stage-well .tile.pair { background: rgba(212, 155, 39, 0.16); border-color: var(--gold); color: #8A610C; }
+    html:not([data-theme="dark"]) .stage-well .tile.triple {
+      background: linear-gradient(180deg, #1E88FF, #0066E6); border-color: #0055C4; color: #FFFFFF;
+      box-shadow: 0 3px 10px rgba(0, 122, 255, 0.30);
+    }
+    html:not([data-theme="dark"]) .stage-well .tile.pair {
+      background: linear-gradient(180deg, #F6C544, #D99B16); border-color: #B87F0B; color: #1A1405;
+      box-shadow: 0 3px 10px rgba(217, 155, 22, 0.34);
+    }
     html:not([data-theme="dark"]) .stage-well .t0 { color: var(--ink-3); border-color: var(--line-2); }
     html:not([data-theme="dark"]) .stage-well .t1 { color: var(--ink); border-color: var(--line-2); background: var(--surface); }
     html:not([data-theme="dark"]) .stage-well .t2 { color: #0066D6; border-color: var(--accent); background: var(--accent-soft); box-shadow: none; }
@@ -747,36 +808,16 @@
     }
     .chat-bar .input { flex: 1; min-width: 0; height: 36px; font-size: 13.5px; }
 
-    /* Hero Animated Ox Showcase (无牛 -> 牛三 -> 牛五 -> 牛七 -> 牛牛 轮播动效) */
-    .hero-ox-stage {
-      position: relative; width: 84px; height: 84px;
-      display: flex; align-items: center; justify-content: center;
-    }
-    .hero-ox-stage .lobby-hero-ox { transition: filter 320ms var(--ease), transform 320ms var(--spring); }
-    .hero-ox-stage.ox-sad .lobby-hero-ox {
-      filter: grayscale(0.82) opacity(0.85) drop-shadow(0 4px 10px rgba(0, 0, 0, 0.16));
-      animation: mockWobble 1.2s ease-in-out infinite;
-    }
-    .hero-ox-stage.ox-sr .lobby-hero-ox {
-      filter: drop-shadow(0 0 18px rgba(10, 200, 185, 0.65));
-      transform: scale(1.06);
-    }
-    .hero-ox-stage.ox-ssr .lobby-hero-ox {
-      filter: drop-shadow(0 0 24px rgba(240, 194, 75, 0.85));
-      animation: oxSwagger 0.6s var(--spring) infinite alternate;
-    }
-    .hero-shades {
-      position: absolute; top: 31px; left: 50%; width: 44px;
-      transform: translateX(-50%) translateY(-14px); opacity: 0; pointer-events: none;
-      transition: all 300ms var(--spring);
-    }
-    .hero-ox-stage.ox-ssr .hero-shades { opacity: 1; transform: translateX(-50%) translateY(0); }
+    /* Hero Tier Pill (4 distinct tiers: 无牛 / 1× / 2× / 3×) */
     .hero-tier-pill {
-      font-family: var(--mono); font-size: 11px; font-weight: 800; padding: 2px 9px;
+      font-family: var(--mono); font-size: 11px; font-weight: 800; padding: 2px 10px;
       border-radius: var(--r-pill); background: var(--surface); border: 1px solid var(--line-2);
-      color: var(--ink-2); transition: all 240ms var(--ease);
+      color: var(--ink-2); transition: all 260ms var(--ease);
     }
-    .hero-tier-pill.sr { background: var(--accent-soft); color: var(--accent); border-color: transparent; }
+    .hero-tier-pill.sad { background: rgba(56, 161, 255, 0.14); color: #0A84FF; border-color: rgba(56, 161, 255, 0.3); }
+    .hero-tier-pill.n1x { background: rgba(212, 155, 39, 0.12); color: #B47B12; border-color: rgba(212, 155, 39, 0.32); }
+    html[data-theme="dark"] .hero-tier-pill.n1x { color: #F0C24B; }
+    .hero-tier-pill.sr { background: var(--accent-soft); color: var(--accent); border-color: rgba(10, 132, 255, 0.35); }
     .hero-tier-pill.ssr { background: linear-gradient(90deg, #F4C852, #D49B27); color: #111114; border-color: transparent; }
     .demo-tile { transition: transform 280ms var(--spring), background 240ms, border-color 240ms; }
     .demo-tile.flip { animation: beatSlam 300ms var(--spring); }
@@ -837,7 +878,7 @@
       border-color: rgba(240, 194, 75, 0.65);
       background: linear-gradient(90deg, rgba(240, 194, 75, 0.15), rgba(255, 255, 255, 0.04) 55%);
     }
-    /* 四档开牌视觉分层 */
+    /* 四档验牛视觉分层 */
     .p-card.tier-zero {
       border-style: dashed;
       border-color: rgba(160, 166, 180, 0.24);
@@ -898,16 +939,29 @@
     .tile.shown { transform: rotateX(0) scale(1); opacity: 1; }
     .tile.rolling { border-color: #38F2E2; color: #A6FAF3; }
     .tile.triple {
-      border-color: #38F2E2; color: #FFFFFF;
-      background: linear-gradient(180deg, rgba(10, 200, 185, 0.42), rgba(10, 132, 255, 0.25));
-      box-shadow: 0 3px 12px rgba(10, 200, 185, 0.32);
+      border-color: #55B3FF; color: #FFFFFF;
+      background: linear-gradient(180deg, #1F8FFF, #0062D6);
+      box-shadow: 0 3px 14px rgba(10, 132, 255, 0.45);
       transform: translateY(-2px) scale(1.03);
     }
     .tile.pair {
-      border-color: #F0C24B; color: #FFF8DD;
-      background: linear-gradient(180deg, rgba(240, 194, 75, 0.42), rgba(180, 120, 20, 0.28));
+      border-color: #FFE082; color: #1A1405;
+      background: linear-gradient(180deg, #F5C642, #CA8A08);
+      box-shadow: 0 3px 14px rgba(245, 198, 66, 0.45);
       transform: translateY(0) scale(1);
     }
+    .p-card.tier-zero .tile {
+      background: rgba(255, 255, 255, 0.06); border-color: rgba(255, 255, 255, 0.12);
+      color: rgba(255, 255, 255, 0.42); box-shadow: none;
+    }
+    html:not([data-theme="dark"]) .stage-well .p-card.tier-zero .tile {
+      background: #ECEEF3; border-color: #D4D8E2; color: #8A8F9C; box-shadow: none;
+    }
+    .p-card.tier-zero .pc-raw { color: var(--ink-3); }
+    .dmg-b { color: #0A84FF; font-weight: 800; }
+    .dmg-g { color: #C98A09; font-weight: 800; }
+    html[data-theme="dark"] .dmg-b { color: #4DA3FF; }
+    html[data-theme="dark"] .dmg-g { color: #F5C642; }
     .tile.tail { box-shadow: inset 0 -2.5px 0 #F0C24B, 0 4px 10px rgba(0, 0, 0, 0.45); }
 
     .stamp {
@@ -997,14 +1051,25 @@
       display: none; flex-direction: column; align-items: center; gap: 14px;
     }
     .beat-stage.active { display: flex; }
-    .beat-ox {
-      width: 112px; height: 112px; image-rendering: pixelated; image-rendering: crisp-edges;
+    .beat-ox-rig {
+      position: relative; width: 124px; height: 124px;
+      transform-origin: 50% 50%;
       filter: drop-shadow(0 0 24px rgba(56, 242, 226, 0.65));
       transition: transform 180ms var(--spring), filter 180ms;
     }
-    .beat-stage.b2 .beat-ox { transform: scale(1.16) rotate(-8deg); filter: drop-shadow(0 0 34px rgba(191, 90, 242, 0.85)); }
-    .beat-stage.b3 .beat-ox { transform: scale(1.34) rotate(8deg); filter: drop-shadow(0 0 46px rgba(255, 213, 79, 0.95)); }
-    .beat-stage.boom .beat-ox { transform: scale(1.55) rotate(-14deg); filter: drop-shadow(0 0 60px #FFFFFF); }
+    .beat-ox-rig .beat-ox {
+      position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain;
+      image-rendering: pixelated; image-rendering: crisp-edges;
+      opacity: 0; pointer-events: none; transition: opacity 140ms var(--ease);
+    }
+    .beat-ox-rig .beat-ox-1 { opacity: 1; }
+    .beat-stage.b2 .beat-ox-rig { transform: scale(1.14) rotate(-6deg); filter: drop-shadow(0 0 34px rgba(56, 242, 226, 0.85)); }
+    .beat-stage.b2 .beat-ox-1 { opacity: 0; }
+    .beat-stage.b2 .beat-ox-2 { opacity: 1; }
+    .beat-stage.b3 .beat-ox-rig { transform: scale(1.28) rotate(6deg); filter: drop-shadow(0 0 46px rgba(255, 213, 79, 0.95)); }
+    .beat-stage.b3 .beat-ox-1, .beat-stage.boom .beat-ox-1 { opacity: 0; }
+    .beat-stage.b3 .beat-ox-3, .beat-stage.boom .beat-ox-3 { opacity: 1; }
+    .beat-stage.boom .beat-ox-rig { transform: scale(1.44) rotate(-8deg); filter: drop-shadow(0 0 60px #FFD54F); }
     .beat-word {
       font-family: var(--font-display); font-size: clamp(44px, 12.5vw, 118px); font-weight: 900;
       line-height: 1.05; letter-spacing: 0.04em; color: #FFFFFF; white-space: nowrap;
@@ -1054,21 +1119,23 @@
     }
     .gacha-card.active { display: flex; animation: gachaPop 460ms var(--spring) both; }
     .gacha-ox-wrap {
-      position: relative; width: 144px; height: 144px;
-      display: flex; align-items: center; justify-content: center;
+      position: relative; width: 148px; height: 148px;
+      transform-origin: 50% 50%;
+      animation: oxSwagger 0.65s ease-in-out infinite alternate;
     }
-    .gacha-ox {
-      width: 132px; height: 132px;
+    .gacha-ox-wrap .gacha-ox {
+      position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain;
       image-rendering: pixelated; image-rendering: crisp-edges;
-      filter: drop-shadow(0 14px 36px rgba(240, 194, 75, 0.75));
-      animation: oxSwagger 0.55s var(--spring) infinite alternate;
-    }
-    .gacha-glasses {
-      position: absolute; top: 53px; left: 50%; width: 76px;
-      transform: translateX(-50%) translateY(-48px);
       opacity: 0; pointer-events: none;
-      animation: glassesDrop 420ms var(--spring) 140ms forwards;
+      filter: drop-shadow(0 14px 36px rgba(240, 194, 75, 0.72));
     }
+    .gacha-ox-wrap .gacha-ox-low { opacity: 1; }
+    .gacha-overlay.mode-mock .gacha-ox-wrap, .gacha-overlay.mode-danger .gacha-ox-wrap { animation: mockWobble 0.9s ease-in-out infinite; }
+    .gacha-overlay.mode-mock .gacha-ox-low, .gacha-overlay.mode-danger .gacha-ox-low,
+    .gacha-overlay.mode-sr .gacha-ox-low, .gacha-overlay.mode-ssr .gacha-ox-low { opacity: 0; }
+    .gacha-overlay.mode-mock .gacha-ox-sad, .gacha-overlay.mode-danger .gacha-ox-sad { opacity: 1; filter: drop-shadow(0 10px 24px rgba(56, 161, 255, 0.55)); }
+    .gacha-overlay.mode-sr .gacha-ox-sr { opacity: 1; filter: drop-shadow(0 12px 30px rgba(56, 242, 226, 0.68)); }
+    .gacha-overlay.mode-ssr .gacha-ox-ssr { opacity: 1; filter: drop-shadow(0 14px 38px rgba(255, 200, 40, 0.85)); }
     .gacha-tier {
       font-family: var(--mono); font-size: 13.5px; font-weight: 800; letter-spacing: 0.18em;
       padding: 5px 16px; border-radius: 999px;
@@ -1078,7 +1145,7 @@
     .gacha-overlay.mode-sr .gacha-tier { background: linear-gradient(90deg, #38F2E2, #0A84FF, #BF5AF2); color: #FFFFFF; box-shadow: 0 0 26px rgba(56, 242, 226, 0.55); }
     .gacha-overlay.mode-low .gacha-tier { background: rgba(255, 255, 255, 0.14); color: #D8DCE6; box-shadow: none; }
     .gacha-overlay.mode-mock .gacha-tier { background: #2D303A; color: #9EA4B2; border: 1px dashed rgba(255, 255, 255, 0.25); box-shadow: none; }
-    .gacha-overlay.mode-mock .gacha-ox { filter: grayscale(0.75) drop-shadow(0 8px 18px rgba(0, 0, 0, 0.5)); animation: mockWobble 0.9s ease-in-out infinite; }
+
     .gacha-overlay.mode-danger .gacha-tier { background: #FF453A; color: #FFFFFF; box-shadow: 0 0 24px rgba(255, 69, 58, 0.65); }
     .gacha-headline {
       font-family: var(--font-display); font-size: clamp(30px, 6.5vw, 52px); font-weight: 900;
@@ -1156,29 +1223,204 @@
     }
     .mascot-close:hover { color: var(--ink); }
     .mascot-btn {
-      pointer-events: auto; position: relative; border: none; background: transparent; padding: 0;
-      width: 64px; height: 64px; flex-shrink: 0;
-      display: flex; align-items: center; justify-content: center;
-      transition: transform 150ms var(--spring);
+      pointer-events: auto; position: relative; box-sizing: border-box;
+      touch-action: manipulation; -webkit-tap-highlight-color: transparent; user-select: none;
+      border: 1.5px solid var(--line-2); background: var(--surface);
+      padding: 0; margin: 0; border-radius: 50%;
+      width: 68px; height: 68px; flex-shrink: 0;
+      display: grid; place-items: center; perspective: 320px;
+      box-shadow: 0 8px 22px rgba(17, 17, 20, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.65);
+      transition: box-shadow 240ms var(--ease), border-color 240ms var(--ease);
     }
-    .mascot-btn:hover { transform: scale(1.1) rotate(-4deg); }
-    .mascot-btn:active { transform: scale(0.9); }
-    .mascot-btn .ox-sprite {
-      width: 62px; height: 62px; display: block;
+    html[data-theme="dark"] .mascot-btn {
+      background: rgba(28, 28, 34, 0.94); border-color: rgba(255, 255, 255, 0.16);
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.52);
+    }
+    .mascot-btn:hover {
+      border-color: rgba(240, 194, 75, 0.72);
+      box-shadow: 0 12px 28px rgba(240, 194, 75, 0.28);
+    }
+    .mascot-btn[data-mood="grin"] { border-color: rgba(56, 242, 226, 0.78); box-shadow: 0 10px 26px rgba(10, 160, 255, 0.30); }
+    .mascot-btn[data-mood="cool"] { border-color: rgba(240, 194, 75, 0.78); box-shadow: 0 10px 26px rgba(240, 194, 75, 0.34); }
+    .mascot-btn[data-mood="sigma"] { border-color: #F4C852; box-shadow: 0 0 0 3px rgba(244, 200, 82, 0.28), 0 12px 32px rgba(248, 192, 42, 0.56); }
+    .mascot-btn[data-mood="sad"] { border-color: rgba(56, 161, 255, 0.72); box-shadow: 0 10px 24px rgba(56, 161, 255, 0.30); }
+    .mascot-clip {
+      position: absolute; inset: 0; border-radius: 50%; overflow: hidden;
+      display: grid; place-items: center; pointer-events: none;
+    }
+    .mascot-float {
+      width: 98%; height: 98%; display: grid; place-items: center;
+      transform: translateY(6%); pointer-events: none;
+    }
+    .mascot-rig {
+      position: relative; width: 100%; height: 100%;
+      transform-origin: 50% 50%;
+      will-change: transform;
+    }
+    .mascot-btn.anim-jelly .mascot-rig { animation: mascotJelly 420ms var(--spring); }
+    .mascot-btn.anim-headbob .mascot-rig { animation: mascotHeadbob 480ms ease-in-out; }
+    .mascot-btn.anim-spin .mascot-rig { animation: mascotSpin 500ms cubic-bezier(0.22, 1, 0.36, 1); }
+    .mascot-btn.anim-flip3d .mascot-rig { animation: mascotFlip3D 560ms cubic-bezier(0.22, 1, 0.36, 1); }
+    .mascot-btn.anim-heartbeat .mascot-rig { animation: mascotHeartbeat 560ms ease-in-out; }
+    .mascot-btn.anim-shiver .mascot-rig { animation: mascotShiver 460ms ease-in-out; }
+    .mascot-ripple {
+      position: absolute; inset: -2px; border-radius: 50%;
+      border: 2px solid #F4C852; pointer-events: none; opacity: 0;
+      will-change: transform, opacity;
+    }
+    .mascot-combo {
+      position: absolute; top: -6px; right: -6px; z-index: 3;
+      min-width: 24px; height: 20px; padding: 0 6px; border-radius: 999px;
+      background: linear-gradient(135deg, #F4C852, #FF9F0A); color: #111114;
+      font-family: var(--mono); font-size: 11px; font-weight: 900;
+      display: inline-flex; align-items: center; justify-content: center;
+      box-shadow: 0 3px 10px rgba(244, 200, 82, 0.5);
+      opacity: 0; transform: scale(0.5); pointer-events: none;
+      transition: opacity 180ms var(--ease), transform 220ms var(--spring);
+    }
+    .mascot-combo.show { opacity: 1; transform: scale(1); }
+    .mascot-pop {
+      position: fixed; z-index: 66; pointer-events: none;
+      font-family: var(--font-display); font-size: 12.5px; font-weight: 800;
+      color: var(--ink); background: var(--surface); border: 1px solid var(--line-2);
+      padding: 2px 9px; border-radius: 999px; white-space: nowrap;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.14);
+      animation: mascotPopUp 840ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .mascot-pop.gold { background: linear-gradient(90deg, #F4C852, #FFD54F); color: #111114; border-color: transparent; }
+    .mascot-pop.blue { background: rgba(56, 161, 255, 0.92); color: #FFFFFF; border-color: transparent; }
+    @keyframes mascotJelly {
+      0% { transform: scale(1, 1); }
+      28% { transform: scale(1.20, 0.82); }
+      56% { transform: scale(0.88, 1.16); }
+      78% { transform: scale(1.06, 0.95); }
+      100% { transform: scale(1, 1); }
+    }
+    @keyframes mascotHeadbob {
+      0% { transform: rotate(0deg) scale(1); }
+      25% { transform: rotate(-16deg) scale(1.1); }
+      55% { transform: rotate(15deg) scale(1.1); }
+      80% { transform: rotate(-7deg) scale(1.04); }
+      100% { transform: rotate(0deg) scale(1); }
+    }
+    @keyframes mascotSpin {
+      0% { transform: rotate(0deg) scale(1); }
+      50% { transform: rotate(180deg) scale(1.12); }
+      100% { transform: rotate(360deg) scale(1); }
+    }
+    @keyframes mascotFlip3D {
+      0% { transform: rotateY(0deg) scale(1); }
+      50% { transform: rotateY(180deg) scale(1.18); }
+      100% { transform: rotateY(360deg) scale(1); }
+    }
+    @keyframes mascotHeartbeat {
+      0% { transform: scale(1); }
+      20% { transform: scale(1.22); }
+      40% { transform: scale(0.96); }
+      62% { transform: scale(1.18); }
+      100% { transform: scale(1); }
+    }
+    @keyframes mascotShiver {
+      0%, 100% { transform: translateX(0) rotate(0deg); }
+      20% { transform: translateX(-3px) rotate(-6deg); }
+      40% { transform: translateX(3px) rotate(6deg); }
+      60% { transform: translateX(-3px) rotate(-5deg); }
+      80% { transform: translateX(2px) rotate(4deg); }
+    }
+    @keyframes mascotRipple {
+      0% { transform: scale(1); opacity: 0.85; }
+      100% { transform: scale(1.65); opacity: 0; }
+    }
+    /* 100-Combo Hidden Easter Egg Overlay */
+    .egg-overlay {
+      position: fixed; inset: 0; z-index: 120;
+      display: none; align-items: center; justify-content: center;
+      background: radial-gradient(circle at 50% 45%, rgba(248, 192, 42, 0.28), rgba(10, 11, 16, 0.88) 68%);
+      backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+      cursor: pointer; padding: 20px;
+    }
+    .egg-overlay.show { display: flex; animation: eggFadeIn 260ms var(--ease) both; }
+    .egg-card {
+      position: relative; max-width: 380px; width: 100%;
+      background: linear-gradient(180deg, #1E1F28 0%, #14151C 100%);
+      border: 1.5px solid rgba(244, 200, 82, 0.72); border-radius: 22px;
+      padding: 28px 22px 22px; text-align: center; color: #FFFFFF;
+      box-shadow: 0 0 60px rgba(244, 200, 82, 0.35), 0 24px 60px rgba(0, 0, 0, 0.65);
+      animation: gachaPop 460ms var(--spring) both;
+    }
+    .egg-badge {
+      display: inline-block; font-family: var(--mono); font-size: 11.5px; font-weight: 900;
+      letter-spacing: 0.14em; padding: 4px 12px; border-radius: 999px;
+      background: linear-gradient(90deg, #F4C852, #FF9F0A); color: #111114;
+      margin-bottom: 14px;
+    }
+    .egg-hero {
+      position: relative; width: 148px; height: 148px; margin: 0 auto 14px;
+      display: grid; place-items: center;
+    }
+    .egg-aura {
+      position: absolute; inset: -16px; border-radius: 50%;
+      background: conic-gradient(from 0deg, rgba(244,200,82,0.55), transparent 22%, rgba(255,159,10,0.45) 45%, transparent 68%, rgba(56,242,226,0.45) 85%, rgba(244,200,82,0.55));
+      filter: blur(8px); animation: eggSpin 6s linear infinite;
+    }
+    .egg-hero img {
+      position: relative; width: 136px; height: 136px; object-fit: contain;
       image-rendering: pixelated; image-rendering: crisp-edges;
-      filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.25));
-      animation: oxFloat 3.1s ease-in-out infinite;
+      filter: drop-shadow(0 12px 30px rgba(248, 192, 42, 0.75));
+      animation: mascotHeartbeat 1.2s ease-in-out infinite;
     }
-    .mascot-btn.flip .ox-sprite { animation: oxFlip 560ms var(--spring); }
-    .mascot-shades {
-      position: absolute; top: 24px; left: 50%; width: 34px;
-      transform: translateX(-50%) translateY(-10px);
+    .egg-title {
+      font-family: var(--font-display); font-size: 24px; font-weight: 900;
+      background: linear-gradient(90deg, #FFF5C8, #F4C852, #FF9F0A);
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+      margin-bottom: 8px;
+    }
+    .egg-desc { font-size: 13.5px; line-height: 1.6; color: rgba(245, 246, 250, 0.86); margin-bottom: 16px; }
+    .egg-hint { font-size: 11.5px; color: rgba(245, 246, 250, 0.48); }
+    .egg-confetti {
+      position: fixed; z-index: 121; pointer-events: none; width: 8px; height: 8px; border-radius: 2px;
+      animation: eggFall var(--dur, 1.4s) cubic-bezier(0.2, 0.7, 0.3, 1) forwards;
+    }
+    @keyframes eggFadeIn { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes eggSpin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    @keyframes eggFall {
+      0% { transform: translate(0, 0) rotate(0deg) scale(1); opacity: 1; }
+      100% { transform: translate(var(--ex), var(--ey)) rotate(540deg) scale(0.6); opacity: 0; }
+    }
+    @keyframes mascotPopUp {
+      0% { opacity: 0; transform: translate(-50%, 0) scale(0.7); }
+      20% { opacity: 1; transform: translate(-50%, -14px) scale(1.04); }
+      100% { opacity: 0; transform: translate(-50%, -48px) scale(0.95); }
+    }
+    .mascot-rig .ox-sprite {
+      position: absolute; inset: 0; width: 100%; height: 100%;
+      display: block; object-fit: contain;
+      image-rendering: pixelated; image-rendering: crisp-edges;
       opacity: 0; pointer-events: none;
-      transition: all 220ms var(--spring);
+      transition: opacity 160ms var(--ease);
     }
-    .mascot-btn.cool .mascot-shades, .mascot-btn:hover .mascot-shades {
-      opacity: 1; transform: translateX(-50%) translateY(0);
+    .mascot-rig .ox-normal { opacity: 1; }
+    .mascot-btn.talking:not([data-mood]):not(:hover) .ox-talk {
+      animation: mascotTalkMouth 1.5s steps(1, end) infinite;
     }
+    @keyframes mascotTalkMouth {
+      0%, 16% { opacity: 0; }
+      17%, 30% { opacity: 1; }
+      31%, 42% { opacity: 0; }
+      43%, 56% { opacity: 1; }
+      57%, 68% { opacity: 0; }
+      69%, 80% { opacity: 1; }
+      81%, 100% { opacity: 0; }
+    }
+    .mascot-btn:hover:not([data-mood]) .ox-normal,
+    .mascot-btn[data-mood] .ox-normal { opacity: 0; }
+    .mascot-btn:hover:not([data-mood]) .ox-talk,
+    .mascot-btn[data-mood] .ox-talk { opacity: 0; animation: none; }
+    .mascot-btn:hover:not([data-mood]) .ox-cool,
+    .mascot-btn[data-mood="cool"] .ox-cool { opacity: 1; }
+    .mascot-btn[data-mood="grin"] .ox-grin { opacity: 1; }
+    .mascot-btn[data-mood="sigma"] .ox-sigma { opacity: 1; }
+    .mascot-btn[data-mood="sad"] .ox-sad { opacity: 1; }
     .mascot-spark {
       position: fixed; width: 6px; height: 6px; pointer-events: none; z-index: 65;
       background: #F0B93E; border-radius: 1px;
@@ -1277,12 +1519,12 @@
     @media (max-width: 720px) { .account-grid { grid-template-columns: 1fr; } }
     @media (max-width: 640px) {
       .lobby-hero { grid-template-columns: 1fr; padding: 20px 16px; gap: 16px; }
-      .lobby-hero-visual { flex-direction: row; justify-content: space-between; padding: 12px 14px; gap: 10px; flex-wrap: wrap; }
-      .lobby-hero-ox { width: 50px; height: 50px; }
+      .lobby-hero-visual { flex-direction: row; justify-content: center; align-items: center; padding: 14px 16px; gap: 14px; flex-wrap: wrap; }
+      .hero-ox-stage { width: 92px; height: 92px; flex-shrink: 0; }
       .topbar { height: 52px; }
       .topbar-inner { padding: 0 12px; gap: 8px; }
       .brand { gap: 6px; }
-      .brand-logo { width: 24px; height: 24px; }
+      .brand-logo { width: 30px; height: 30px; }
       .brand-name { font-size: 14.5px; }
       .tb-right { gap: 6px; min-width: 0; }
       .tb-right #openCreateBtn { display: none; }
@@ -1342,7 +1584,7 @@
       .modal { padding: 20px 16px; max-height: 88dvh; overflow-y: auto; }
       .mascot-guide { right: 10px; bottom: calc(10px + env(safe-area-inset-bottom)); gap: 6px; }
       .mascot-bubble { max-width: 196px; font-size: 12px; padding: 7px 22px 7px 10px; }
-      .mascot-btn, .mascot-btn .ox-sprite { width: 48px; height: 48px; }
+      .mascot-btn { width: 58px; height: 58px; }
       .mascot-shades { top: 18px; width: 26px; }
     }
     @media (max-width: 480px) {
@@ -1368,7 +1610,11 @@
     <div class="gacha-ring" id="gachaRing"></div>
     <div class="gacha-flash" id="gachaFlash"></div>
     <div class="beat-stage" id="beatStage">
-      <img class="beat-ox" src="niu-mascot.png?v=3" alt="牛来海斗厅" />
+      <div class="beat-ox-rig">
+        <img class="beat-ox beat-ox-1" src="niu-mascot.png?v=10" alt="牛来海斗厅" />
+        <img class="beat-ox beat-ox-2" src="niu-mascot-grin.png?v=10" alt="" aria-hidden="true" />
+        <img class="beat-ox beat-ox-3" src="niu-mascot-sigma.png?v=10" alt="" aria-hidden="true" />
+      </div>
       <div class="beat-word" id="beatWord">无牛</div>
       <div class="beat-sub" id="beatSub">SCANNING</div>
       <div class="beat-ladder" id="beatLadder">
@@ -1387,16 +1633,10 @@
     </div>
     <div class="gacha-card" id="gachaCard">
       <div class="gacha-ox-wrap">
-        <img class="gacha-ox" src="niu-mascot.png?v=3" alt="牛来海斗厅" />
-        <svg class="gacha-glasses" viewBox="0 0 28 8" shape-rendering="crispEdges">
-          <rect x="0" y="1" width="28" height="2" fill="#111"/>
-          <rect x="2" y="1" width="10" height="6" fill="#111"/>
-          <rect x="16" y="1" width="10" height="6" fill="#111"/>
-          <rect x="4" y="2" width="2" height="2" fill="#FFF"/>
-          <rect x="6" y="4" width="2" height="2" fill="#FFF"/>
-          <rect x="18" y="2" width="2" height="2" fill="#FFF"/>
-          <rect x="20" y="4" width="2" height="2" fill="#FFF"/>
-        </svg>
+        <img class="gacha-ox gacha-ox-low" src="niu-mascot.png?v=10" alt="牛一至牛六" />
+        <img class="gacha-ox gacha-ox-sad" src="niu-mascot-sad.png?v=10" alt="无牛哭脸" aria-hidden="true" />
+        <img class="gacha-ox gacha-ox-sr" src="niu-mascot-grin.png?v=10" alt="牛七至牛九" aria-hidden="true" />
+        <img class="gacha-ox gacha-ox-ssr" src="niu-mascot-sigma.png?v=10" alt="牛牛西格玛" aria-hidden="true" />
       </div>
       <div class="gacha-tier" id="gachaTier">SSR · 牛牛降临</div>
       <div class="gacha-headline" id="gachaHeadline">牛牛！</div>
@@ -1408,7 +1648,7 @@
   <header class="topbar">
     <div class="topbar-inner">
       <div class="brand">
-        <img class="brand-logo" src="niu-mascot.png?v=3" alt="牛来海斗厅" />
+        <img class="brand-logo" src="cow-logo.png?v=6" alt="牛来海斗厅" />
         <div class="brand-name">牛来海斗厅</div>
       </div>
       <div class="tb-right" id="tbRight"></div>
@@ -1418,21 +1658,41 @@
   <main class="wrap" id="appRoot"></main>
 
   <!-- Sassy Pixel Ox Mascot -->
-  <div class="mascot-guide" id="mascotGuide">
+  <div class="mascot-guide" id="mascotGuide" style="display:none">
     <div class="mascot-bubble" id="mascotBubble">
-      <span id="mascotText">填真实 LOL 昵称登录，截图才能认出你。</span>
+      <span id="mascotText">房间、总榜、规则全在这一页，点建房直接开整。</span>
       <button type="button" class="mascot-close" id="mascotClose" title="收起">×</button>
     </div>
-    <button type="button" class="mascot-btn" id="mascotBtn" title="点我整活">
-      <img class="ox-sprite" src="niu-mascot.png?v=3" alt="牛来海斗厅看板娘" />
-      <svg class="mascot-shades" viewBox="0 0 28 8" shape-rendering="crispEdges" aria-hidden="true">
-        <rect x="0" y="1" width="28" height="2" fill="#111"/>
-        <rect x="2" y="1" width="10" height="6" fill="#111"/>
-        <rect x="16" y="1" width="10" height="6" fill="#111"/>
-        <rect x="4" y="2" width="2" height="2" fill="#FFF"/>
-        <rect x="18" y="2" width="2" height="2" fill="#FFF"/>
-      </svg>
+    <button type="button" class="mascot-btn talking" id="mascotBtn" title="连点戳一戳有彩蛋">
+      <span class="mascot-ripple" id="mascotRipple" aria-hidden="true"></span>
+      <span class="mascot-combo" id="mascotCombo"></span>
+      <div class="mascot-clip">
+        <div class="mascot-float">
+          <div class="mascot-rig">
+            <img class="ox-sprite ox-normal" src="niu-mascot.png?v=11" alt="牛来看板娘" />
+            <img class="ox-sprite ox-talk" src="niu-mascot-talk.png?v=11" alt="" aria-hidden="true" />
+            <img class="ox-sprite ox-cool" src="niu-mascot-cool.png?v=11" alt="" aria-hidden="true" />
+            <img class="ox-sprite ox-grin" src="niu-mascot-grin.png?v=11" alt="" aria-hidden="true" />
+            <img class="ox-sprite ox-sigma" src="niu-mascot-sigma.png?v=11" alt="" aria-hidden="true" />
+            <img class="ox-sprite ox-sad" src="niu-mascot-sad.png?v=11" alt="" aria-hidden="true" />
+          </div>
+        </div>
+      </div>
     </button>
+  </div>
+
+  <!-- 100-Combo Hidden Easter Egg -->
+  <div class="egg-overlay" id="eggOverlay" role="dialog" aria-modal="true">
+    <div class="egg-card">
+      <div class="egg-badge">HIDDEN ACHIEVEMENT · 100 COMBO</div>
+      <div class="egg-hero">
+        <div class="egg-aura" aria-hidden="true"></div>
+        <img src="niu-mascot-sigma.png?v=10" alt="百连西格玛牛王" />
+      </div>
+      <div class="egg-title">百连戳爆牛王！</div>
+      <div class="egg-desc">小黄牛已被你连戳 <b>100 下</b>！<br/>获得「西格玛牛王赐福」：下把海克斯大乱斗气场拉满，牛牛（3×）概率心理提升 999%！</div>
+      <div class="egg-hint">点击任意位置收下赐福</div>
+    </div>
   </div>
 
   <footer>
@@ -1568,7 +1828,7 @@
             <div class="pstat"><div class="pstat-v">${st.winRate || 0}%</div><div class="pstat-k">胜率</div><div class="pstat-s">胜 ${st.winRounds || 0} 局</div></div>
             <div class="pstat"><div class="pstat-v" style="color:var(--gold)">${st.niuniuCount || 0}</div><div class="pstat-k">牛牛次数</div><div class="pstat-s">高牛 ${st.highNiuCount || 0} 次</div></div>
             <div class="pstat"><div class="pstat-v">${(st.maxDamage || 0).toLocaleString("en-US")}</div><div class="pstat-k">最高伤害</div><div class="pstat-s">单局峰值</div></div>
-            <div class="pstat"><div class="pstat-v">${(st.avgDamage || 0).toLocaleString("en-US")}</div><div class="pstat-k">场均伤害</div><div class="pstat-s">通赔 ${st.underFiveCount || 0} 次</div></div>
+            <div class="pstat"><div class="pstat-v">${(st.avgDamage || 0).toLocaleString("en-US")}</div><div class="pstat-k">场均伤害</div><div class="pstat-s">四位送分 ${st.underFiveCount || 0} 次</div></div>
             <div class="pstat"><div class="pstat-v">${st.dealerCount || 0}</div><div class="pstat-k">当擂主</div><div class="pstat-s">胜率 ${st.dealerWinRate || 0}%</div></div>
           </div>`;
       }
@@ -1957,47 +2217,63 @@
 
       const SASSY_LINES = [
         "尾数 0 最大、9 其次，别再问谁当擂主了。",
-        "四位数当擂主？恭喜喜提全员通赔大礼包。",
+        "四位数当擂主？恭喜喜提全员送分大礼包。",
         "0 可以凑 10，比如 30,291 里 0+9+1=10，稳稳牛五。",
         "同牛数擂主大半点，没牛撞没牛也是擂主赢。",
         "无牛到牛六 1 倍，牛七八九 2 倍，牛牛直接 3 倍起飞。",
         "录数直接 Ctrl+V 贴结算图，打字多累啊。"
       ];
 
-      function spawnMascotSparks() {
-        const rect = mascotBtn.getBoundingClientRect();
-        const cx = rect.left + rect.width / 2, cy = rect.top + rect.height / 2;
-        const cols = ["#F0B93E", "#38F2E2", "#007AFF", "#FF6B6B"];
-        for (let i = 0; i < 12; i++) {
+      function spawnMascotSparks(cx, cy, count = 6, palette) {
+        const cols = palette || ["#F0B93E", "#38F2E2", "#007AFF", "#FF6B6B"];
+        const frag = document.createDocumentFragment();
+        const nodes = [];
+        for (let i = 0; i < count; i++) {
           const sp = document.createElement("div");
           sp.className = "mascot-spark";
-          const a = (Math.PI * 2 * i) / 12 + Math.random() * 0.3;
-          const d = 34 + Math.random() * 28;
+          const a = (Math.PI * 2 * i) / count + Math.random() * 0.35;
+          const d = 32 + Math.random() * 22;
           sp.style.left = cx + "px"; sp.style.top = cy + "px";
           sp.style.background = cols[i % cols.length];
           sp.style.setProperty("--tx", `${Math.cos(a) * d}px`);
-          sp.style.setProperty("--ty", `${Math.sin(a) * d - 12}px`);
-          document.body.appendChild(sp);
-          setTimeout(() => sp.remove(), 600);
+          sp.style.setProperty("--ty", `${Math.sin(a) * d - 10}px`);
+          frag.appendChild(sp);
+          nodes.push(sp);
+        }
+        document.body.appendChild(frag);
+        setTimeout(() => nodes.forEach((n) => n.remove()), 580);
+      }
+
+      let mascotMoodTimer = null;
+      const MASCOT_MOODS = ["cool", "grin", "sigma", "sad"];
+      function setMascotMood(mood, autoClearMs = 0) {
+        clearTimeout(mascotMoodTimer);
+        if (mood) mascotBtn.setAttribute("data-mood", mood);
+        else mascotBtn.removeAttribute("data-mood");
+        if (mood && autoClearMs > 0) {
+          mascotMoodTimer = setTimeout(() => mascotBtn.removeAttribute("data-mood"), autoClearMs);
         }
       }
 
-      function setMascotLine(text, forceShow = false, cool = false) {
+      function setMascotLine(text, forceShow = false, mood = "") {
         if (!mascotText || !mascotBubble) return;
         mascotText.textContent = text;
         if (forceShow) mascotDismissed = false;
         mascotBubble.classList.toggle("hidden", mascotDismissed);
-        mascotBtn.classList.toggle("cool", cool);
+        mascotBtn.classList.toggle("talking", !mascotDismissed);
+        setMascotMood(mood === true ? "sigma" : (mood || ""), mood ? 2800 : 0);
       }
 
       function updateMascotContext(customMsg) {
-        if (customMsg) return setMascotLine(customMsg, true, true);
+        const mg = document.getElementById("mascotGuide");
         if (!currentUser) {
-          setMascotLine(authMode === "register" ? "用 LOL 真实昵称注册，截图才能认出你。" : "填游戏原名登录，没号切右边注册。", false, false);
+          if (mg) mg.style.display = "none";
           return;
         }
+        if (mg) mg.style.display = "";
+        if (customMsg) return setMascotLine(customMsg, true, "grin");
         if (pageMode === "account") {
-          setMascotLine("改名会同步刷新全部战绩，随便改。", false, false);
+          setMascotLine("改昵称、换头像、改密码都在这儿，随便整。", false, "");
           return;
         }
         if (!currentRoom) {
@@ -2007,18 +2283,18 @@
         const ar = currentRoom.activeRound;
         if (ar) {
           if (!currentRoom.isOwner) {
-            setMascotLine(`房主 ${currentRoom.ownerName} 正在扫图录入，坐等开牌！`, false, false);
+            setMascotLine(`房主 ${currentRoom.ownerName} 正在扫图录入，坐等验牛！`, false, false);
             return;
           }
           const filled = ar.entries.filter((e) => Number(e.damage) > 0).length;
           if (filled === 0) setMascotLine("直接拍照或 Ctrl+V 贴结算图，自动按昵称填伤害！", false, false);
           else if (filled < ar.entries.length) setMascotLine(`还差 ${ar.entries.length - filled} 人伤害未录，拍图或手补一下。`, false, false);
-          else setMascotLine("全员伤害就位！点「开牌结算」看牛一牛二牛三嘣！", false, true);
+          else setMascotLine("全员伤害就位！点「验牛结算」看牛一牛二牛三嘣！", false, true);
           return;
         }
         const latest = currentRoom.rounds.length ? currentRoom.rounds[currentRoom.rounds.length - 1] : null;
         if (latest) {
-          if (latest.dealerAllLose) setMascotLine(`${latest.dealerName} 四位擂主通赔，给大伙发福利了！`, false, true);
+          if (latest.dealerAllLose) setMascotLine(`${latest.dealerName} 四位擂主全员送分，给大伙发福利了！`, false, true);
           else if (latest.players.some((p) => p.level === 10)) setMascotLine("牛牛出没！戴上墨镜，三倍直接起飞！", false, true);
           else setMascotLine(`第 ${latest.seq} 局擂主 ${latest.dealerName}，下把点「开启新局」。`, false, false);
         } else {
@@ -2026,20 +2302,206 @@
         }
       }
 
-      mascotClose.onclick = () => { mascotDismissed = true; mascotBubble.classList.add("hidden"); };
-      mascotBtn.onclick = () => {
-        mascotBtn.classList.remove("flip");
-        void mascotBtn.offsetWidth;
-        mascotBtn.classList.add("flip", "cool");
-        spawnMascotSparks();
-        playTick(680);
-        if (mascotDismissed) { mascotDismissed = false; updateMascotContext(); }
-        else { setMascotLine(SASSY_LINES[mascotTipIdx % SASSY_LINES.length], true, true); mascotTipIdx++; }
+      mascotClose.onclick = () => { mascotDismissed = true; mascotBubble.classList.add("hidden"); mascotBtn.classList.remove("talking"); };
+      let mascotCombo = 0, mascotComboReset = null;
+      const mascotComboEl = document.getElementById("mascotCombo");
+      const FORTUNE_LINES = [
+        "牛王保佑：下把伤害尾数必凑 10！",
+        "西格玛觉醒！这把牛牛三倍稳了！",
+        "今日运势：牛七起步，上不封顶。",
+        "防坑提醒：小心四位数喜提送分礼包。",
+        "录数直接 Ctrl+V 贴图，别手打了。",
+        "同牛数擂主大半点，没牛撞没牛也擂主赢。"
+      ];
+      const mascotRigEl = mascotBtn.querySelector(".mascot-rig");
+      let mascotCurAnim = null;
+      const MASCOT_ANIMS = {
+        jelly:     [[{ transform: "scale(1,1)" }, { transform: "scale(1.2,0.82)", offset: 0.28 }, { transform: "scale(0.88,1.16)", offset: 0.56 }, { transform: "scale(1.06,0.95)", offset: 0.78 }, { transform: "scale(1,1)" }], 380, "cubic-bezier(0.22,1,0.36,1)"],
+        headbob:   [[{ transform: "rotate(0deg) scale(1)" }, { transform: "rotate(-16deg) scale(1.1)", offset: 0.25 }, { transform: "rotate(15deg) scale(1.1)", offset: 0.55 }, { transform: "rotate(-6deg) scale(1.03)", offset: 0.8 }, { transform: "rotate(0deg) scale(1)" }], 420, "ease-in-out"],
+        spin:      [[{ transform: "rotate(0deg) scale(1)" }, { transform: "rotate(180deg) scale(1.12)", offset: 0.5 }, { transform: "rotate(360deg) scale(1)" }], 440, "cubic-bezier(0.22,1,0.36,1)"],
+        flip3d:    [[{ transform: "rotateY(0deg) scale(1)" }, { transform: "rotateY(180deg) scale(1.16)", offset: 0.5 }, { transform: "rotateY(360deg) scale(1)" }], 480, "cubic-bezier(0.22,1,0.36,1)"],
+        heartbeat: [[{ transform: "scale(1)" }, { transform: "scale(1.22)", offset: 0.22 }, { transform: "scale(0.95)", offset: 0.44 }, { transform: "scale(1.16)", offset: 0.68 }, { transform: "scale(1)" }], 460, "ease-in-out"],
+        shiver:    [[{ transform: "translateX(0) rotate(0deg)" }, { transform: "translateX(-3px) rotate(-6deg)", offset: 0.2 }, { transform: "translateX(3px) rotate(6deg)", offset: 0.4 }, { transform: "translateX(-3px) rotate(-5deg)", offset: 0.6 }, { transform: "translateX(2px) rotate(4deg)", offset: 0.8 }, { transform: "translateX(0) rotate(0deg)" }], 400, "ease-in-out"]
       };
+      function playMascotAnim(name) {
+        if (!mascotRigEl || !mascotRigEl.animate) return;
+        if (mascotCurAnim) mascotCurAnim.cancel();
+        const [kf, duration, easing] = MASCOT_ANIMS[name];
+        mascotCurAnim = mascotRigEl.animate(kf, { duration, easing });
+      }
+      const mascotRippleEl = document.getElementById("mascotRipple");
+      let mascotRippleAnim = null;
+      function spawnMascotRipple(color) {
+        if (!mascotRippleEl || !mascotRippleEl.animate) return;
+        if (mascotRippleAnim) mascotRippleAnim.cancel();
+        mascotRippleEl.style.borderColor = color;
+        mascotRippleAnim = mascotRippleEl.animate(
+          [{ transform: "scale(1)", opacity: 0.85 }, { transform: "scale(1.65)", opacity: 0 }],
+          { duration: 420, easing: "ease-out" }
+        );
+      }
+      function spawnMascotPop(cx, top, text, variant = "") {
+        const el = document.createElement("div");
+        el.className = "mascot-pop" + (variant ? " " + variant : "");
+        el.textContent = text;
+        el.style.left = (cx + (Math.random() * 18 - 9)) + "px";
+        el.style.top = (top - 6) + "px";
+        document.body.appendChild(el);
+        setTimeout(() => el.remove(), 760);
+      }
+      const eggOverlayEl = document.getElementById("eggOverlay");
+      if (eggOverlayEl) eggOverlayEl.onclick = () => eggOverlayEl.classList.remove("show");
+      function playEggFanfare() {
+        const ctx = getAC(); if (!ctx) return;
+        const notes = [523.25, 659.25, 783.99, 1046.5, 1318.5];
+        notes.forEach((freq, i) => {
+          const t = ctx.currentTime + i * 0.08;
+          const o = ctx.createOscillator(), g = ctx.createGain();
+          o.type = "triangle"; o.frequency.setValueAtTime(freq, t);
+          g.gain.setValueAtTime(0.09, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.38);
+          o.connect(g); g.connect(ctx.destination); o.start(t); o.stop(t + 0.4);
+        });
+      }
+      function trigger100Egg() {
+        playEggFanfare();
+        if (eggOverlayEl) eggOverlayEl.classList.add("show");
+        const cols = ["#F4C852", "#FF9F0A", "#38F2E2", "#0A84FF", "#FF453A", "#FFFFFF"];
+        const cx = window.innerWidth / 2, cy = window.innerHeight * 0.42;
+        const frag = document.createDocumentFragment();
+        const pieces = [];
+        for (let i = 0; i < 36; i++) {
+          const c = document.createElement("div");
+          c.className = "egg-confetti";
+          const ang = (Math.PI * 2 * i) / 36 + Math.random() * 0.2;
+          const dist = 110 + Math.random() * 210;
+          c.style.left = cx + "px"; c.style.top = cy + "px";
+          c.style.background = cols[i % cols.length];
+          c.style.setProperty("--ex", `${Math.cos(ang) * dist}px`);
+          c.style.setProperty("--ey", `${Math.sin(ang) * dist + 90}px`);
+          c.style.setProperty("--dur", `${1.1 + Math.random() * 0.6}s`);
+          frag.appendChild(c);
+          pieces.push(c);
+        }
+        document.body.appendChild(frag);
+        setTimeout(() => pieces.forEach((n) => n.remove()), 1800);
+      }
+
+      const MILESTONES = {
+        10: ["×10 热身完毕！", "cool", "flip3d", "手速不错，继续戳有好东西！"],
+        20: ["×20 越戳越上头！", "grin", "spin", "小黄牛：你今天是来打海斗还是来戳我的？"],
+        30: ["×30 西格玛觉醒！", "sigma", "flip3d", "西格玛牛王已上线，气场开始不对劲了！"],
+        50: ["×50 半百达成！", "sigma", "heartbeat", "已经 50 下了！坚持住，100 下有隐藏彩蛋！"],
+        66: ["×66 六六大顺！", "cool", "spin", "六六大顺，这把至少牛六起步！"],
+        77: ["×77 幸运暴击！", "grin", "flip3d", "77 连击，牛七牛八牛九正在路上！"],
+        88: ["×88 冲刺预警！", "sigma", "heartbeat", "还差 12 下！牛神马上就要觉醒了！"]
+      };
+      function triggerMascotTap(e) {
+        if (e) { e.preventDefault(); e.stopPropagation(); }
+        clearTimeout(mascotComboReset);
+        mascotCombo = Math.min(100, mascotCombo + 1);
+        const rect = mascotBtn.getBoundingClientRect();
+        const cx = rect.left + rect.width / 2, cy = rect.top + rect.height / 2;
+
+        if (mascotCombo === 100) {
+          playMascotAnim("flip3d");
+          spawnMascotRipple("#FFD54F");
+          spawnMascotSparks(cx, cy, 10, ["#FFD54F", "#FF9F0A", "#38F2E2", "#FFF"]);
+          spawnMascotPop(cx, rect.top, "100 连击达成！！", "gold");
+          setMascotLine("百连戳爆牛王成就解锁！赐你下把牛牛！", true, "sigma");
+          if (mascotComboEl) { mascotComboEl.textContent = "100!"; mascotComboEl.classList.add("show"); }
+          trigger100Egg();
+          mascotCombo = 0;
+          mascotComboReset = setTimeout(() => { if (mascotComboEl) mascotComboEl.classList.remove("show"); }, 3000);
+          return;
+        }
+
+        if (MILESTONES[mascotCombo]) {
+          const [popTxt, mood, anim, line] = MILESTONES[mascotCombo];
+          playMascotAnim(anim);
+          playTick(920 + mascotCombo * 3);
+          spawnMascotRipple("#FFD54F");
+          spawnMascotSparks(cx, cy, 8, ["#FFD54F", "#FF9F0A", "#38F2E2"]);
+          spawnMascotPop(cx, rect.top, popTxt, "gold");
+          setMascotLine(line, true, mood);
+        } else if (mascotCombo >= 90) {
+          const left = 100 - mascotCombo;
+          playMascotAnim(mascotCombo % 2 === 0 ? "heartbeat" : "spin");
+          playTick(880 + (10 - left) * 45);
+          spawnMascotRipple("#FFD54F");
+          spawnMascotSparks(cx, cy, 6, ["#FFD54F", "#FF9F0A", "#FFF"]);
+          spawnMascotPop(cx, rect.top, left === 1 ? "最后 1 下！！" : `还差 ${left} 下！`, "gold");
+          setMascotLine(left === 1 ? "最后一下！！见证奇迹！！" : `冲刺倒计时：还差 ${left} 下解锁隐藏彩蛋！`, true, "sigma");
+        } else if (mascotCombo % 15 === 0) {
+          playMascotAnim("shiver");
+          playTick(340);
+          spawnMascotRipple("#38A1FF");
+          spawnMascotSparks(cx, cy, 5, ["#38A1FF", "#70C8FF", "#B8E4FF"]);
+          spawnMascotPop(cx, rect.top, "轻点戳啊！", "blue");
+          setMascotLine("小黄牛：别停别停，虽然有点晕但我还能扛！", true, "sad");
+        } else if (mascotCombo < 10) {
+          playMascotAnim(mascotCombo % 2 === 1 ? "jelly" : "headbob");
+          playTick(600 + mascotCombo * 22);
+          spawnMascotRipple("#38F2E2");
+          spawnMascotSparks(cx, cy, 5);
+          spawnMascotPop(cx, rect.top, mascotCombo === 1 ? "牛啊！" : `连击 ×${mascotCombo}`);
+          setMascotLine(SASSY_LINES[mascotTipIdx % SASSY_LINES.length], true, "grin");
+        } else if (mascotCombo < 30) {
+          playMascotAnim(mascotCombo % 3 === 0 ? "spin" : "headbob");
+          playTick(740 + (mascotCombo % 10) * 20);
+          spawnMascotRipple("#F4C852");
+          spawnMascotSparks(cx, cy, 5, ["#F4C852", "#FFD54F", "#FFF"]);
+          spawnMascotPop(cx, rect.top, `×${mascotCombo}`);
+          setMascotLine(FORTUNE_LINES[mascotTipIdx % FORTUNE_LINES.length], true, "cool");
+        } else {
+          const animPool = ["jelly", "headbob", "spin", "flip3d", "heartbeat"];
+          playMascotAnim(animPool[mascotCombo % animPool.length]);
+          playTick(840 + (mascotCombo % 12) * 25);
+          spawnMascotRipple("#FFD54F");
+          spawnMascotSparks(cx, cy, 6, ["#FFD54F", "#FF9F0A", "#38F2E2"]);
+          spawnMascotPop(cx, rect.top, `×${mascotCombo}`, "gold");
+          setMascotLine(FORTUNE_LINES[mascotTipIdx % FORTUNE_LINES.length], true, "sigma");
+        }
+
+        mascotTipIdx++;
+        if (mascotComboEl) {
+          if (mascotCombo >= 2) {
+            mascotComboEl.textContent = `×${mascotCombo}`;
+            mascotComboEl.classList.add("show");
+          } else {
+            mascotComboEl.classList.remove("show");
+          }
+        }
+        mascotComboReset = setTimeout(() => {
+          mascotCombo = 0;
+          if (mascotComboEl) mascotComboEl.classList.remove("show");
+        }, 5000);
+      }
+      mascotBtn.addEventListener("pointerdown", triggerMascotTap, { passive: false });
+      mascotBtn.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") triggerMascotTap(e); });
 
       // =====================================================================
       // Helpers & API
       // =====================================================================
+      function formatColoredDamage(raw, tripleIdx, pairIdx) {
+        const s = String(raw || 0);
+        if (!tripleIdx?.length || !pairIdx?.length || s.length < 5) return Number(raw || 0).toLocaleString("en-US");
+        const start5 = s.length - 5;
+        let out = "";
+        for (let i = 0; i < s.length; i++) {
+          if (i > 0 && (s.length - i) % 3 === 0) out += ",";
+          const ch = s[i];
+          if (i >= start5) {
+            const idx = i - start5;
+            if (tripleIdx.includes(idx)) out += `<span class="dmg-b">${ch}</span>`;
+            else if (pairIdx.includes(idx)) out += `<span class="dmg-g">${ch}</span>`;
+            else out += ch;
+          } else {
+            out += ch;
+          }
+        }
+        return out;
+      }
+
       function previewHand(raw) {
         const dmg = parseInt(String(raw || "").replace(/[^\d]/g, ""), 10);
         if (!dmg || dmg <= 0) return { text: "—", cls: "" };
@@ -2164,7 +2626,6 @@
             ${currentRoom && pageMode === "home" ? `<span class="online-dot"><i></i>${currentRoom.onlineCount}</span>` : ""}
             ${soundBtnHTML}
             ${themeBtnHTML}
-            <button class="btn btn-ghost btn-sm" id="logoutBtn" type="button">退出</button>
           `;
         }
         document.getElementById("themeBtn").onclick = () => applyTheme(getTheme() === "dark" ? "light" : "dark");
@@ -2180,8 +2641,6 @@
           sBtn.title = soundOn ? "音效已开（点击静音）" : "音效已关（点击开启）";
           toast(soundOn ? "音效已开启" : "音效已静音");
         };
-        const lBtn = document.getElementById("logoutBtn");
-        if (lBtn) lBtn.onclick = async () => { try { await api("POST", "/auth/logout"); } catch {} clearAuth(); renderAuthGate(); };
         const brand = document.querySelector(".brand");
         if (brand) { brand.style.cursor = "pointer"; brand.onclick = () => { if (currentUser) { clearLastRoom(); renderLobby(); } }; }
       }
@@ -2194,7 +2653,7 @@
         appRoot.innerHTML = `
           <div class="card auth-box">
             <div class="auth-brand">
-              <img class="auth-logo" src="niu-mascot.png?v=3" alt="牛来海斗厅" />
+              <img class="auth-logo" src="niu-mascot.png?v=6" alt="牛来海斗厅" />
               <h1>牛来海斗厅</h1>
               <p>海克斯大乱斗 · 伤害尾数验牛</p>
             </div>
@@ -2218,7 +2677,7 @@
             <summary>3 句话看懂海斗验牛规则</summary>
             <ul>
               <li><b>末五位算牛</b>：取对英雄伤害最后 5 位，任选 3 位凑 10 的倍数，余下 2 位之和的个位即牛数（0 为牛牛）；不足 5 位判无牛。</li>
-              <li><b>尾数定擂主</b>：按末位数字 <b>0 &gt; 9 &gt; 8 &gt; … &gt; 1</b> 决出本局擂主（不足 5 位当擂主则通赔）。</li>
+              <li><b>尾数定擂主</b>：按末位数字 <b>0 &gt; 9 &gt; 8 &gt; … &gt; 1</b> 决出本局擂主（不足 5 位当擂主则全员送分）。</li>
               <li><b>倍率与识图</b>：无牛~牛六 1× · 牛七八九 2× · 牛牛 3×；房主拍照或 <code>Ctrl+V</code> 粘贴结算图即可自动识数填入。</li>
             </ul>
           </details>
@@ -2306,6 +2765,9 @@
                 <div class="field"><label>新密码（4–32 位）</label><input class="input" id="accNewPass" type="password" maxlength="32" autocomplete="new-password" /></div>
                 <div class="field"><label>确认新密码</label><input class="input" id="accNewPass2" type="password" maxlength="32" autocomplete="new-password" /></div>
                 <button type="button" class="btn btn-primary" id="savePassBtn" style="width:100%">修改密码</button>
+                <div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--line)">
+                  <button type="button" class="btn btn-danger" id="accLogoutBtn" style="width:100%">退出登录</button>
+                </div>
               </div>
             </div>
           </div>
@@ -2371,6 +2833,13 @@
         };
         document.getElementById("savePassBtn").onclick = savePass;
         document.getElementById("accNewPass2").onkeydown = (e) => { if (e.key === "Enter") savePass(); };
+        const accLogout = document.getElementById("accLogoutBtn");
+        if (accLogout) accLogout.onclick = async () => {
+          if (!confirm("确定退出当前账号吗？")) return;
+          try { await api("POST", "/auth/logout"); } catch {}
+          clearAuth();
+          renderAuthGate();
+        };
         updateMascotContext();
 
         try {
@@ -2544,7 +3013,7 @@
                 if (r.isMember) enterRoomDirect(r.id); else openJoinModal(r);
               };
             });
-          } else {
+          } else if (!topArea.querySelector(".lobby-hero")) {
             topArea.innerHTML = `
               <section class="lobby-hero">
                 <div>
@@ -2557,15 +3026,14 @@
                   </div>
                 </div>
                 <div class="lobby-hero-visual">
-                  <div class="hero-ox-stage" id="heroOxStage">
-                    <img class="lobby-hero-ox" src="niu-mascot-vivid.png" alt="牛来海斗厅" />
-                    <svg class="hero-shades" viewBox="0 0 28 8" shape-rendering="crispEdges" aria-hidden="true">
-                      <rect x="0" y="1" width="28" height="2" fill="#111"/>
-                      <rect x="2" y="1" width="10" height="6" fill="#111"/>
-                      <rect x="16" y="1" width="10" height="6" fill="#111"/>
-                      <rect x="4" y="2" width="2" height="2" fill="#FFF"/>
-                      <rect x="18" y="2" width="2" height="2" fill="#FFF"/>
-                    </svg>
+                  <div class="hero-ox-stage ox-1x" id="heroOxStage">
+                    <div class="hero-ox-aura" aria-hidden="true"></div>
+                    <div class="hero-ox-rig">
+                      <img class="lobby-hero-ox ox-sad-img" src="niu-mascot-sad.png?v=9" alt="无牛哭脸" />
+                      <img class="lobby-hero-ox ox-1x-img" src="niu-mascot.png?v=9" alt="牛一至牛六微笑" />
+                      <img class="lobby-hero-ox ox-sr-img" src="niu-mascot-grin.png?v=9" alt="牛七至牛九咧嘴大笑" />
+                      <img class="lobby-hero-ox ox-cool" src="niu-mascot-sigma.png?v=9" alt="牛牛西格玛" />
+                    </div>
                   </div>
                   <span class="hero-tier-pill" id="heroTierPill">牛五 · 1×</span>
                   <div class="demo-tiles" id="heroTiles" aria-hidden="true">
@@ -2585,7 +3053,16 @@
           const hc = document.getElementById("heroCreateBtn");
           if (hc) hc.onclick = openCreateModal;
           const hr = document.getElementById("heroRefreshBtn");
-          if (hr) hr.onclick = loadRoomsAndGlobal;
+          if (hr) hr.onclick = async () => {
+            if (hr.disabled) return;
+            const prev = hr.textContent;
+            hr.disabled = true;
+            hr.textContent = "刷新中…";
+            await loadRoomsAndGlobal();
+            const btnNow = document.getElementById("heroRefreshBtn");
+            if (btnNow) { btnNow.disabled = false; btnNow.textContent = prev; }
+            if (document.querySelector(".lobby-hero")) toast("已刷新，当前暂无房间");
+          };
 
           if (globalEl) renderGlobalSectionHTML(globalEl, lbData);
         } catch (e) {
@@ -2646,7 +3123,7 @@
                   ${recent.map((rd) => `
                     <div class="hist-item card" style="padding:11px 13px;margin-bottom:8px;box-shadow:none">
                       <div class="hist-head" style="margin-bottom:7px">
-                        <b>${esc(rd.roomName || "房间")} · 第 ${rd.seq} 局 · 擂主 ${esc(rd.dealerName)}${rd.dealerAllLose ? "（通赔）" : ""}</b>
+                        <b>${esc(rd.roomName || "房间")} · 第 ${rd.seq} 局 · 擂主 ${esc(rd.dealerName)}${rd.dealerAllLose ? "（全送）" : ""}</b>
                         <span>${new Date(rd.createdAt).toLocaleString("zh-CN", { month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hour12: false })}</span>
                       </div>
                       <div class="hist-grid">
@@ -2686,7 +3163,7 @@
                 <div class="spec-row"><span class="spec-k">取数方式</span><span class="spec-v">≥10万取后5位 · &lt;1万无牛</span></div>
                 <div class="spec-row"><span class="spec-k">擂主判定</span><span class="spec-v">伤害尾数从右往左比，0 最大</span></div>
                 <div class="spec-row"><span class="spec-k">积分倍率</span><span class="spec-v">无牛~牛六 1× · 牛七八九 2× · 牛牛 3×</span></div>
-                <div class="spec-row"><span class="spec-k">特殊规则</span><span class="spec-v">四位当擂主通赔 · 同牛擂主胜</span></div>
+                <div class="spec-row"><span class="spec-k">特殊规则</span><span class="spec-v">四位当擂主全员送分 · 同牛擂主胜</span></div>
               </div>
               <div class="calc-bar">
                 <input class="input input-mono" id="lobbyCalcIn" inputmode="numeric" placeholder="输入伤害试算，如 30291" />
@@ -2813,7 +3290,7 @@
             </div>
 
             <div class="panel-foot">
-              <button type="button" class="btn btn-gold" id="settleBtn" style="height:42px;padding:0 28px;font-size:14.5px">开牌结算</button>
+              <button type="button" class="btn btn-gold" id="settleBtn" style="height:42px;padding:0 28px;font-size:14.5px">验牛结算</button>
             </div>
           </div>
         `;
@@ -2914,7 +3391,7 @@
           <div class="stage-well" id="stagePanel">
             <div class="stage-sweep" id="stageSweep"></div>
             <div class="panel-head">
-              <div class="panel-title">第 ${round.seq} 局 · 擂主 ${esc(round.dealerName)}${round.dealerAllLose ? "（通赔）" : ""}</div>
+              <div class="panel-title">第 ${round.seq} 局 · 擂主 ${esc(round.dealerName)}${round.dealerAllLose ? "（全送）" : ""}</div>
               <button type="button" class="btn btn-ghost btn-sm" id="replayAnimBtn">重播特效</button>
             </div>
             <div class="stage-list">
@@ -2927,7 +3404,7 @@
                   <div class="p-card ${p.isDealer ? "dealer" : ""} ${p.isDealer && round.dealerAllLose ? "all-lose" : ""}" id="pcard_${idx}">
                     <div class="pc-id">
                       <div class="pc-name"><span>${esc(p.name)}</span>${p.isDealer ? `<span class="dealer-tag">擂主</span>` : ""}</div>
-                      <div class="pc-raw">${p.rawDamage.toLocaleString("en-US")}</div>
+                      <div class="pc-raw">${formatColoredDamage(p.rawDamage, p.tripleIndices, p.pairIndices)}</div>
                       <div class="bar-track"><div class="bar-fill" id="dbar_${idx}" data-pct="${pct}"></div></div>
                     </div>
                     <div class="tiles" id="tiles_${idx}">
@@ -3018,7 +3495,7 @@
         let subTxt = fx.sub;
         if (round.dealerAllLose && targetLevel < 10) {
           tierTxt = "ALERT · 四位大慈善家";
-          headTxt = `${round.dealerName} 全员通赔！`;
+          headTxt = `${round.dealerName} 全员送分！`;
           subTxt = "伤害不足五位当擂主 · 全场发分";
         }
 
@@ -3282,11 +3759,10 @@
 
       let heroShowcaseTimer = null;
       const HERO_STATES = [
-        { oxCls: "ox-ssr", pill: "牛牛 · 3×",     pillCls: "ssr", digits: [5, 5, 0, 2, 8], cls: ["hi", "hi", "hi", "gold", "gold"], cap: "55,028 → 牛牛！" },
-        { oxCls: "ox-sad", pill: "无牛 · 空气牛", pillCls: "",    digits: [1, 2, 4, 6, 8], cls: ["", "", "", "", ""], cap: "12,468 → 无牛" },
-        { oxCls: "ox-1x",  pill: "牛三 · 1×",     pillCls: "",    digits: [2, 4, 6, 1, 2], cls: ["hi", "hi", "hi", "gold", "gold"], cap: "24,612 → 牛三" },
-        { oxCls: "ox-1x",  pill: "牛五 · 1×",     pillCls: "",    digits: [3, 0, 2, 9, 1], cls: ["gold", "hi", "gold", "hi", "hi"], cap: "30,291 → 牛五" },
-        { oxCls: "ox-sr",  pill: "牛七 · 2×",     pillCls: "sr",  digits: [4, 5, 1, 3, 4], cls: ["hi", "hi", "hi", "gold", "gold"], cap: "45,134 → 牛七" },
+        { oxCls: "ox-sad", pill: "无牛 · 0×", pillCls: "sad", digits: [1, 2, 4, 6, 8], cls: ["", "", "", "", ""], cap: "12,468 → 无牛" },
+        { oxCls: "ox-1x",  pill: "牛五 · 1×", pillCls: "n1x", digits: [3, 0, 2, 9, 1], cls: ["gold", "hi", "gold", "hi", "hi"], cap: "30,291 → 牛五（牛一～六）" },
+        { oxCls: "ox-sr",  pill: "牛八 · 2×", pillCls: "sr",  digits: [4, 5, 1, 3, 5], cls: ["hi", "hi", "hi", "gold", "gold"], cap: "45,135 → 牛八（牛七～九）" },
+        { oxCls: "ox-ssr", pill: "牛牛 · 3×", pillCls: "ssr", digits: [5, 5, 0, 2, 8], cls: ["hi", "hi", "hi", "gold", "gold"], cap: "55,028 → 牛牛！" },
       ];
       function startHeroShowcase() {
         clearInterval(heroShowcaseTimer);
@@ -3379,7 +3855,7 @@
               ${rounds.map((rd) => `
                 <div class="hist-item card" style="padding:12px 14px;margin-bottom:8px;box-shadow:none">
                   <div class="hist-head">
-                    <b>第 ${rd.seq} 局 · 擂主 ${esc(rd.dealerName)}${rd.dealerAllLose ? "（通赔）" : ""}</b>
+                    <b>第 ${rd.seq} 局 · 擂主 ${esc(rd.dealerName)}${rd.dealerAllLose ? "（全送）" : ""}</b>
                     <span>${new Date(rd.createdAt).toLocaleTimeString("zh-CN", { hour12: false })}</span>
                   </div>
                   <div class="hist-grid">
@@ -3429,7 +3905,7 @@
           ` : ""}
           ${(r.members || []).filter((m) => m.userId !== r.ownerId).length ? `
             <div class="field" style="padding-top:10px;border-top:1px solid var(--line)">
-              <label>转让房主（移交后由新房主负责录数与开牌）</label>
+              <label>转让房主（移交后由新房主负责录数与验牛）</label>
               <div style="display:flex;gap:8px">
                 <select class="input" id="transferOwnerSel" style="flex:1">
                   ${(r.members || []).filter((m) => m.userId !== r.ownerId).map((m) => `<option value="${esc(m.userId)}">${esc(m.nickname)}</option>`).join("")}
@@ -3518,7 +3994,7 @@
           const total = res.totalEntries || currentRoom.activeRound?.entries?.length || 0;
           if (res.matched === total && total > 0) {
             toast(`已精准点对点填入 ${res.matched}/${total} 人伤害`);
-            updateMascotContext(`全员 ${res.matched} 人昵称与伤害已精准对应，核对尾数直接开牌！`);
+            updateMascotContext(`全员 ${res.matched} 人昵称与伤害已精准对应，核对尾数直接验牛！`);
           } else {
             const miss = Math.max(0, total - res.matched);
             toast(`已精准匹配 ${res.matched}/${total} 人${miss ? `，${miss} 人请手补` : ""}`);
